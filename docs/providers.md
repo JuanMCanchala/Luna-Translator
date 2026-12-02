@@ -44,7 +44,7 @@ LUNA_HOTWORDS='[{"source":"西湖","target":"West Lake"}]'
 3. 连接同源 `/ws/translate`，首个 JSON 为 `type=start`，包含上述票据、provider、sourceLanguage、targetLanguages。
 4. 发送 16 kHz 单声道 PCM16 二进制。结束发送 `type=stop`，继续接收字幕、音频和 `state=finished`。
 
-票据与 provider/sessionId 绑定，30 秒有效。输入语言为 zh/en；单次最多 3 个不重复目标语言；部署最多同时接收 4 条会话连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发/额度可能更低。
+票据与 provider/sessionId 绑定，30 秒有效。Luna 与 demo 输入语言为 zh/en；仅当百炼 Qwen LiveTranslate 适配器已配置并就绪时，Aliyun provider 额外支持德语输入（de）。单次最多 3 个不重复目标语言；部署最多同时接收 4 条会话连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发/额度可能更低。百炼模型的语言能力以[官方 Qwen3.5 LiveTranslate 文档](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime)为准。
 
 模型未配置、鉴权失败、连接中断或超时时，应用返回错误；不会用模拟结果替代真实会话。`DEMO_MODE=true` 时只注册模拟服务，固定示例与提示音始终明确标注。
 
