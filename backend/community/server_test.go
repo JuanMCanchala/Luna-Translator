@@ -326,3 +326,44 @@ func TestComposedStreamWaitsForFinalASR(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPublicConfigExposesGermanOnlyWhenAliyunIsReady(t *testing.T) {
+	app := testApp(t, t.TempDir())
+	read := func() []any {
+		t.Helper()
+		w := httptest.NewRecorder()
+		app.publicConfig(w, httptest.NewRequest(http.MethodGet, "/api/config", nil))
+		var config map[string]any
+		if err := json.Unmarshal(w.Body.Bytes(), &config); err != nil {
+			t.Fatal(err)
+		}
+		languages, ok := config["consumerSourceLanguages"].([]any)
+		if !ok {
+			t.Fatalf("unexpected source language config: %#v", config["consumerSourceLanguages"])
+		}
+		return languages
+	}
+	if got := read(); !reflect.DeepEqual(got, []any{"zh", "en"}) {
+		t.Fatalf("demo source languages = %#v, want zh/en", got)
+	}
+	app.providers["aliyun"] = demoProvider{}
+	if got := read(); !reflect.DeepEqual(got, []any{"zh", "en", "de"}) {
+		t.Fatalf("Aliyun source languages = %#v, want zh/en/de", got)
+	}
+}
+
+func TestSupportsSourceLanguageByProvider(t *testing.T) {
+	cases := []struct { provider, language string; want bool }{
+		{"aliyun", "de", true}, {"aliyun", "zh", true}, {"aliyun", "en", true},
+		{"luna", "de", false}, {"demo", "de", false}, {"luna", "en", true},
+		{"unknown", "de", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.provider+"/"+tc.language, func(t *testing.T) {
+			if got := supportsSourceLanguage(tc.provider, tc.language); got != tc.want {
+				t.Fatalf("supportsSourceLanguage(%q, %q) = %v, want %v", tc.provider, tc.language, got, tc.want)
+			}
+		})
+	}
+}
