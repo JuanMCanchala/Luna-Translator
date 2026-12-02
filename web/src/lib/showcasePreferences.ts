@@ -3,9 +3,10 @@ import { omniTargetLanguages } from '@simultrans/ui-shared/src/languageCapabilit
 const storageKey = 'simultrans.showcasePreferences.v1'
 const targetCodes = new Set(omniTargetLanguages.map(({ code }) => code))
 export const showcaseSourceLanguages = ['zh', 'en', 'ja', 'ko']
+const persistableSourceLanguages = new Set([...showcaseSourceLanguages, 'de'])
 
 export function normalizeShowcaseSourceLanguage(value: string | undefined, fallback = 'zh'): string {
-  return showcaseSourceLanguages.includes(value || '') ? value! : fallback
+  return persistableSourceLanguages.has(value || '') ? value! : fallback
 }
 
 export type LanguagePreferences = {
