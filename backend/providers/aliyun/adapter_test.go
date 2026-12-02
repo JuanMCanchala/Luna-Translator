@@ -170,3 +170,17 @@ func TestEndpointUsesWorkspaceRegionAndModel(t *testing.T) {
 		t.Fatalf("endpoint = %q, want %q", got, want)
 	}
 }
+
+
+func TestSessionUpdatePreservesGermanSourceLanguage(t *testing.T) {
+	payload := sessionUpdate(core.SessionConfig{SourceLanguage: "de", TargetLanguage: "en"})
+	session := payload["session"].(map[string]any)
+	source := session["input_audio_transcription"].(map[string]string)
+	translation := session["translation"].(map[string]string)
+	if source["language"] != "de" {
+		t.Fatalf("source language = %q, want de", source["language"])
+	}
+	if translation["language"] != "en" {
+		t.Fatalf("target language = %q, want en", translation["language"])
+	}
+}
