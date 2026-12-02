@@ -92,7 +92,7 @@ Web and iOS run in simulation mode without a model API key. Live recognition and
 
 ### Core features
 
-- **Live captions and speech**: Chinese / English input, with up to three target languages supported by the Luna public API.
+- **Live captions and speech**: Chinese / English input through the Luna public API; German source audio is additionally available when the optional Aliyun Qwen LiveTranslate provider is configured and ready. Up to three target languages are supported.
 - **Solo and turn-taking modes**: Preserve both speakers' transcripts and audio tracks.
 - **Persistent sessions**: Browse, replay, download and delete history stored in a local Docker volume.
 - **Revocable links**: Share snapshots for up to 30 days; revoking a link or deleting its source record makes it unavailable.
