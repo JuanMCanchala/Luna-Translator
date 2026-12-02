@@ -305,7 +305,11 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 			providers = append(providers, map[string]any{"id": id, "ready": p.Ready(), "configured": p.Ready(), "model": map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "aliyun": "Qwen LiveTranslate"}[id], "voiceClone": false, "reason": "Configure provider credentials in the backend .env"})
 		}
 	}
-	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})
+	consumerSourceLanguages := []string{"zh", "en"}
+	if provider := a.providers["aliyun"]; provider != nil && provider.Ready() {
+		consumerSourceLanguages = append(consumerSourceLanguages, "de")
+	}
+	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": consumerSourceLanguages, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})
 }
 func (a *App) preflight(w http.ResponseWriter, r *http.Request) {
 	var b struct{ Provider string }
