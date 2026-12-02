@@ -62,7 +62,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid or expired session ticket"})
 		return
 	}
-	if (frame.SourceLanguage != "zh" && frame.SourceLanguage != "en") || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
+	if !supportsSourceLanguage(frame.Provider, frame.SourceLanguage) || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid language selection"})
 		return
 	}
@@ -385,5 +385,17 @@ func (demoProvider) Run(ctx context.Context, cfg core.SessionConfig, audio <-cha
 				send(core.Event{Type: "audio_done"})
 			}
 		}
+	}
+}
+
+
+func supportsSourceLanguage(provider, language string) bool {
+	switch provider {
+	case "aliyun":
+		return language == "zh" || language == "en" || language == "de"
+	case "luna", "demo":
+		return language == "zh" || language == "en"
+	default:
+		return false
 	}
 }
