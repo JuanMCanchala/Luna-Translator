@@ -9,6 +9,11 @@ export function normalizeShowcaseSourceLanguage(value: string | undefined, fallb
   return persistableSourceLanguages.has(value || '') ? value! : fallback
 }
 
+export function sourceLanguagesForProvider(configured: string[] | undefined, community: boolean | undefined, provider: string, fallback: string[]): string[] {
+  const languages = configured || fallback
+  return community && provider !== 'aliyun' ? languages.filter((language) => language !== 'de') : languages
+}
+
 export type LanguagePreferences = {
   sourceLanguage: string
   targetLanguages: string[]
