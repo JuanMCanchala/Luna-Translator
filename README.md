@@ -268,7 +268,15 @@ python3 scripts/check-public-content.py
 
 ### Trendshift 官方成就
 
-2026 年 11 月 29 日，Luna 在 Trendshift TypeScript 日榜获得第 1 名。官方徽章随 Trendshift 的成就记录更新。下方榜单记录汇总 Luna 已核验的实时榜单历史最佳名次与 GitHub 主题排名。
+Luna 在 [Trendshift 官方成就页](https://trendshift.io/repositories/379533#achievements) 获得以下排名。
+
+| 榜单 | 名次 | 首次获得 |
+|---|---:|---|
+| TypeScript 日榜 | **第 1 名** | 2026-11-29 |
+| 全语言日榜 | **第 12 名** | 2026-11-29 |
+| TypeScript 周榜 | **第 19 名** | [2026 年第 48 周](https://trendshift.io/weekly/2026/48?language=TypeScript) |
+
+下方榜单记录汇总另有时间戳的实时榜单历史最佳名次与 GitHub 主题排名。
 
 <p>
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Trendshift 官方成就：全语言日榜" width="250" /></a>

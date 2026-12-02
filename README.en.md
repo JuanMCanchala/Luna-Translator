@@ -266,7 +266,15 @@ These screenshots show the official iOS and Android apps. The Android screenshot
 
 ### Official Trendshift achievements
 
-Luna ranked #1 on Trendshift's TypeScript daily leaderboard on November 29, 2026. Trendshift updates the official badges as it records new achievements. The table below lists Luna's verified live leaderboard peaks and GitHub Topic rankings.
+[Trendshift’s official achievements page](https://trendshift.io/repositories/379533#achievements) lists these ranks for Luna.
+
+| Leaderboard | Rank | First achieved |
+|---|---:|---|
+| TypeScript daily | **#1** | 2026-11-29 |
+| All languages daily | **#12** | 2026-11-29 |
+| TypeScript weekly | **#19** | [Week 48, 2026](https://trendshift.io/weekly/2026/48?language=TypeScript) |
+
+The rankings section below lists separately timestamped live leaderboard peaks and GitHub Topic rankings.
 
 <p>
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Official Trendshift achievement: all languages daily" width="250" /></a>
