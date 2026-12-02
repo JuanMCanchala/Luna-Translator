@@ -33,7 +33,7 @@ import { LiveShareConfirmation } from '../components/LiveShareConfirmation'
 import { SessionShareDialog } from '../components/SessionShareDialog'
 import { ConsumerRecordShare } from '../components/ConsumerRecordShare'
 import { useLiveSharing, existingLiveShare, type ShareSnapshot, type LivePublishStatus } from '../hooks/useLiveSharing'
-import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, writeShowcasePreferences } from '../lib/showcasePreferences'
+import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, sourceLanguagesForProvider, writeShowcasePreferences } from '../lib/showcasePreferences'
 import { SessionAudioDownloads } from '../components/SessionAudioDownloads'
 import { SentencePlaybackIcon } from '../components/SentencePlaybackIcon'
 import { Children, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -2012,10 +2012,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const translationModel: ShowcaseTranslationModel = 'flash-v2'
   const ttsModel = showcaseTTSModel(provider)
   const [sourceLanguage, setSourceLanguage] = useState(returnView?.sourceLanguage || (scene ? scenePreferences!.sourceLanguage : (canaryUi && !storedPreferences.solo?.sourceLanguage ? 'auto' : normalizeShowcaseSourceLanguage(storedPreferences.solo?.sourceLanguage))))
-  const sourceOptions = useMemo(() => {
-    const configured = config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages)
-    return config?.community && provider !== 'aliyun' ? configured.filter(language => language !== 'de') : configured
-  }, [config?.consumerSourceLanguages, config?.community, scene, canaryUi, provider])
+  const sourceOptions = useMemo(() => sourceLanguagesForProvider(config?.consumerSourceLanguages, config?.community, provider, scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages), [config?.consumerSourceLanguages, config?.community, scene, canaryUi, provider])
   useEffect(() => {
     if (!returnView && config?.consumerSourceLanguages && !sourceOptions.includes(sourceLanguage)) {
       setSourceLanguage(sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
