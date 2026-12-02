@@ -181,6 +181,7 @@ export function buildConsumerHistoryInput({
   sourceLanguage,
   targetLanguages,
   durationMs,
+  startedAt,
   rows,
   devices,
   settings,
@@ -191,6 +192,7 @@ export function buildConsumerHistoryInput({
   sourceLanguage: string
   targetLanguages: string[]
   durationMs: number
+  startedAt?: number
   rows: ConsumerSnapshotRow[]
   devices?: ConsumerHistoryDevices
   settings?: SessionSettings
@@ -226,7 +228,12 @@ export function buildConsumerHistoryInput({
     translationText: units.filter((unit, index) => !unit.layoutLanguage || unit.layoutLanguage === (unit.side ? rows[index].primaryLanguage || primaryLanguage : primaryLanguage)).map((unit) => unit.text).join('\n'),
     units,
     ...(devices ? { devices } : {}),
-    ...(settings ? { settings } : {}),
+    ...(settings ? {
+      settings: {
+        ...settings,
+        ...(startedAt && startedAt > 0 ? { startedAt: new Date(startedAt).toISOString() } : {}),
+      },
+    } : {}),
     ...(traceId?.trim() ? { traceId: traceId.trim() } : {}),
   }
 }

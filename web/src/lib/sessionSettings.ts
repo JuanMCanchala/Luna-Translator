@@ -41,6 +41,7 @@ export type SessionSettingsAudio = {
 
 export type SessionSettings = {
   client: SessionSettingsClient
+  startedAt?: string
   mode: 'solo' | 'duo'
   scene?: 'listen' | 'speak' | 'conversation'
   sourceLanguage?: string

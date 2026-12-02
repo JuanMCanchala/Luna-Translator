@@ -62,17 +62,17 @@
       "rule": "L3",
       "title": "asr_error 折出的告警只提示，不写结束原因；异常关闭不覆盖已有告警",
       "events": [
-        { "type": "warning", "warning": "源 ASR 已停止，译文继续" },
+        { "type": "warning", "warning": "语音识别已停止，译文继续" },
         { "type": "session_closed", "reason": "provider_failed" }
       ],
-      "expected": { "reason": "provider_failed", "warning": "源 ASR 已停止，译文继续" }
+      "expected": { "reason": "provider_failed", "warning": "语音识别已停止，译文继续" }
     },
     {
       "id": "S7",
       "rule": "L3",
       "title": "重连中的告警在原文恢复后撤掉",
       "events": [
-        { "type": "warning", "warning": "ASR 会话中断，正在自动重连（2/5）" },
+        { "type": "warning", "warning": "语音识别中断，正在自动重连（2/5）" },
         { "type": "source_done", "utteranceId": "u1", "text": "恢复了。" }
       ],
       "expected": { "reason": "", "warning": "" }
@@ -82,11 +82,11 @@
       "rule": "L3",
       "title": "重试用尽后的告警不可恢复：译文继续，提示条常驻",
       "events": [
-        { "type": "warning", "warning": "源 ASR 已停止，译文继续" },
+        { "type": "warning", "warning": "语音识别已停止，译文继续" },
         { "type": "source_update", "utteranceId": "u1", "text": "   " },
         { "type": "translation_done", "utteranceId": "u1", "text": "Still going." }
       ],
-      "expected": { "reason": "", "warning": "源 ASR 已停止，译文继续" }
+      "expected": { "reason": "", "warning": "语音识别已停止，译文继续" }
     },
     {
       "id": "S10",

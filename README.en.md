@@ -81,6 +81,7 @@ Web and iOS run in simulation mode without a model API key. Live recognition and
 
 ## News
 
+- **2026-12-02 · main** · Community Web saves and sorts history by recording start time. If speech recognition is interrupted, a notice shows its status while translation can continue. Leaving the page cancels its translation session, and upstream connection failures show a retry message.
 - **2026-11-29 · main** · The self-hosted Web app uses “Luna 同传” in the Chinese browser title, sign-in screen, and shared-session link. The iOS community app also updates its Simplified Chinese workspace branding.
 - **2026-11-27 · main** · The community Web app keeps source captions updating after ASR reconnects and updates the Chinese brand names on the Welcome page. The Go backend's Luna Bearer adapter uses structured terminology pairs with VAD off by default. [Provider configuration and protocols](docs/providers.md)
 - **2026-11-24 · [v0.1.2](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.2)** · Based on the history-loading improvements in iOS 1.0.11 (131) and Android build 87, the community Web app shows saved history while retrying pending browser checkpoints in the background. History details can retry missing audio tracks and keep playable tracks available. Late checkpoints no longer replace finalized records. The community Web app follows the iOS 1.0.11 (128) design.

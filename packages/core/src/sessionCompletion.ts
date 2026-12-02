@@ -200,7 +200,7 @@ export type AsrWarning = {
 }
 
 /** 源 ASR 重试用尽后的常驻提示：识别停了，但翻译还在继续。 */
-export const ASR_SOURCE_STOPPED_NOTICE = '源 ASR 已停止，译文继续'
+export const ASR_SOURCE_STOPPED_NOTICE = '语音识别已停止，译文继续'
 
 /**
  * 「正在自动重连（n/m）」。全角括号是后端现用的写法，半角一并认，免得后端
@@ -210,7 +210,7 @@ const ASR_RECONNECT_PATTERN = /正在自动重连\s*[（(]\s*(\d+)\s*\/\s*(\d+)\
 
 /** 面向用户的重连提示（不带原始错误，n/m 逐字来自后端）。 */
 export function asrReconnectingNotice(attempt: number, attempts: number): string {
-  return `ASR 会话中断，正在自动重连（${attempt}/${attempts}）`
+  return `语音识别中断，正在自动重连（${attempt}/${attempts}）`
 }
 
 /**
@@ -240,7 +240,7 @@ export function asrWarningNotice(detail?: string): string {
 
 /**
  * 这条告警还有救吗？重连中 = 有救（下一帧原文到了就该把提示条撤掉）；
- * 「源 ASR 已停止」= 没救，提示条常驻到会话结束。
+ * 「语音识别已停止」提示常驻到会话结束。
  */
 export function isRecoverableAsrWarning(text: string): boolean {
   return ASR_RECONNECT_PATTERN.test(text || '')
@@ -297,7 +297,7 @@ export function noteSessionCompletionReason(
  *    `sessionCompletionNotice` 当告警挂上去（用户得知道为什么断的）；
  *  - `warning`：非致命告警（今天只有 `asr_error` 折过来的那条）；
  *  - `source_*` 且带非空文本：源 ASR 恢复了，撤掉**可恢复**的重连提示；
- *    「源 ASR 已停止」不可恢复，不撤。
+ *    「语音识别已停止」不可恢复，不撤。
  */
 export function reduceSessionCompletionEvent(
   state: SessionCompletionState,

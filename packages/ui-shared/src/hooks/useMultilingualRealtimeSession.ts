@@ -2,6 +2,7 @@ import { productAnalyticsHeaders, productAnalyticsMetadata, trackProduct, type A
 import { apiURL } from '../lib/apiBase'
 import { observeSharePCMBytes } from '@simultrans/core/liveShareAudio'
 import { sessionEndsAt } from '@simultrans/core/sessionLimits'
+import { asrWarningNotice, isRecoverableAsrWarning } from '@simultrans/core/sessionCompletion'
 import { useEffect, useRef, useState } from 'react'
 import { defaultAudioInputKey, getDefaultAudioInput } from '../defaultAudioInput'
 import {
@@ -496,6 +497,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
   const targetsKey = targetLanguages.join(',')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
+  const [sourceWarning, setSourceWarning] = useState('')
   const [completionReason, setCompletionReason] = useState('')
   const completionReasonRef = useRef('')
   const [sourceText, setSourceText] = useState('')
@@ -730,7 +732,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
       activeRecorderFactoryRef.current = null
       const socket = socketRef.current
       socketRef.current = null
-      try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'stop' })) } catch { /* Closing still terminates this owner. */ }
+      try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'cancel' })) } catch { /* Closing still terminates this owner. */ }
       try { socket?.close() } catch { /* Browser is already tearing down. */ }
       const players = new Set([...playersRef.current.values(), ...drainingPlayersRef.current])
       playersRef.current.clear()
@@ -778,6 +780,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
 
   const reset = () => {
     setError('')
+    setSourceWarning('')
     setCompletionReason('')
     completionReasonRef.current = ''
     setVoiceMode('')
@@ -1038,6 +1041,10 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
   }
 
   const handleEvent = (event: ServerEvent) => {
+    if (event.type === 'asr_error') {
+      setSourceWarning(asrWarningNotice(event.error))
+      return
+    }
     // 会话时限：服务端在任何业务事件之前下发一次，页面据此做最后 10 秒提醒。
     if (event.type === 'session_started') {
       applySessionLimit(
@@ -1087,6 +1094,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
       }
     }
     if (targetLanguage === targetLanguages[0] && (event.type === 'source_delta' || event.type === 'source_update' || event.type === 'source_done') && event.text) {
+      setSourceWarning(current => isRecoverableAsrWarning(current) ? '' : current)
       sourceTextRef.current = event.type === 'source_delta' ? sourceTextRef.current + event.text : event.text
       const nextSegments = upsertTimedSegment(
         sourceSegmentsRef.current,
@@ -1253,14 +1261,17 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
     }
     if (event.type === 'error') {
       analyticsEvent('session_error', { reason: 'provider_failed' })
-      setError(event.error || '模型服务返回错误。')
+      const message = event.code === 'provider_network_error'
+        ? '翻译服务连接中断，请重试。'
+        : event.code === 'provider_error' ? '翻译服务暂时不可用，请重试。' : event.error || '模型服务返回错误。'
+      setError(message)
       const affectedLanguages = !event.targetLanguage && targetLanguages.length > 1
         ? targetLanguages
         : [targetLanguage]
       for (const language of affectedLanguages) {
         const affectedOutput = outputsRef.current[language]
         if (!affectedOutput) continue
-        affectedOutput.error = event.error || '模型服务返回错误。'
+        affectedOutput.error = message
         affectedOutput.status = 'error'
       }
       publishOutputs()
@@ -1929,7 +1940,8 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
   }, [backfill, mode, status])
 
   return {
-    status, error, completionReason, sourceText, sourceSegments, outputs, audioProcessingDiagnostics, inputDeviceUnavailable, inputTrack,
+    status, error, completionReason, sourceWarning, sourceText, sourceSegments, outputs, audioProcessingDiagnostics, inputDeviceUnavailable, inputTrack,
+    recordingStartedAt: recordingStartedUnixMsRef.current,
     paused, inputDeviceSwitching, outputDeviceSwitching, start, capturePageLease, pause, resume, stop, stopAndDrain, changeInputDevice, changeOutputDevice,
     monitorError, monitorDeviceSwitching, monitorSupported: service === 'websocket', changeMonitorOutput,
     // 逐句反馈需要归属会话：状态每次变化都会重渲染，取 ref 当前值足够新鲜。

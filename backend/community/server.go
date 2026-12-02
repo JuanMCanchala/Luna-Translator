@@ -365,11 +365,16 @@ func (a *App) createHistory(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	rec["id"] = id
-	if old != nil {
-		rec["createdAt"] = old["createdAt"]
-	} else {
-		rec["createdAt"] = time.Now().UTC().Format(time.RFC3339Nano)
+	now := time.Now()
+	createdAt := historyTime(old["createdAt"])
+	if createdAt.IsZero() {
+		createdAt = now
 	}
+	settings, _ := rec["settings"].(map[string]any)
+	if startedAt := historyTime(settings["startedAt"]); !startedAt.IsZero() && startedAt.Before(createdAt) && !startedAt.After(now) {
+		createdAt = startedAt
+	}
+	rec["createdAt"] = createdAt.UTC().Format(time.RFC3339Nano)
 	rec["titleStatus"] = "fallback"
 	if rec["title"] == nil {
 		rec["title"] = "同传记录"
@@ -386,6 +391,13 @@ func (a *App) createHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, 201, rec)
 }
+
+func historyTime(value any) time.Time {
+	raw, _ := value.(string)
+	parsed, _ := time.Parse(time.RFC3339Nano, raw)
+	return parsed
+}
+
 func (a *App) listHistory(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -402,7 +414,9 @@ func (a *App) listHistory(w http.ResponseWriter, r *http.Request) {
 		}
 		list = append(list, copy)
 	}
-	sort.Slice(list, func(i, j int) bool { return fmt.Sprint(list[i]["createdAt"]) > fmt.Sprint(list[j]["createdAt"]) })
+	sort.Slice(list, func(i, j int) bool {
+		return historyTime(list[i]["createdAt"]).After(historyTime(list[j]["createdAt"]))
+	})
 	respond(w, 200, map[string]any{"records": list})
 }
 func (a *App) lookupHistory(w http.ResponseWriter, r *http.Request) {
