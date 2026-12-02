@@ -2012,7 +2012,10 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const translationModel: ShowcaseTranslationModel = 'flash-v2'
   const ttsModel = showcaseTTSModel(provider)
   const [sourceLanguage, setSourceLanguage] = useState(returnView?.sourceLanguage || (scene ? scenePreferences!.sourceLanguage : (canaryUi && !storedPreferences.solo?.sourceLanguage ? 'auto' : normalizeShowcaseSourceLanguage(storedPreferences.solo?.sourceLanguage))))
-  const sourceOptions = useMemo(() => config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages), [config?.consumerSourceLanguages, scene, canaryUi])
+  const sourceOptions = useMemo(() => {
+    const configured = config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages)
+    return config?.community && provider !== 'aliyun' ? configured.filter(language => language !== 'de') : configured
+  }, [config?.consumerSourceLanguages, config?.community, scene, canaryUi, provider])
   useEffect(() => {
     if (!returnView && config?.consumerSourceLanguages && !sourceOptions.includes(sourceLanguage)) {
       setSourceLanguage(sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
