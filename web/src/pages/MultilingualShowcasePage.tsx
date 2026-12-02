@@ -2296,6 +2296,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const actualInputLabel = service === 'websocket' && session.audioProcessingDiagnostics
     ? session.audioProcessingDiagnostics.inputDeviceLabel || '麦克风（名称未公开）'
     : selectedAudioDeviceLabel(audioDevices.inputDevices, inputDeviceId, audioDevices.defaultInputDeviceLabel, '系统默认麦克风（具体设备由系统决定）')
+  const microphoneNotice = communityAudio.pcm ? '' : audioDevices.error
   const checkpointInput = useMemo(() => (
     sessionMode === 'consumer' && session.parentSessionID && historyRows.length > 0
       ? buildConsumerHistoryInput({
@@ -2942,9 +2943,9 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           }]} />}
         </div>
       )}
-      notice={(session.error && terminal && sessionMode === 'consumer' ? `${session.error} 点击尝试读取后台保存的转录记录。` : session.error) || snapshotError || audioDevices.error || historySync.sharedHistoryError || (!ready && health.available === false ? health.reason || 'S2ST 服务暂时不可用。' : '')}
+      notice={(session.error && terminal && sessionMode === 'consumer' ? `${session.error} 点击尝试读取后台保存的转录记录。` : session.error) || snapshotError || microphoneNotice || historySync.sharedHistoryError || (!ready && health.available === false ? health.reason || 'S2ST 服务暂时不可用。' : '')}
       noticeActionOpensDevices={!(session.error && terminal && sessionMode === 'consumer')}
-      onNoticeAction={session.error && terminal && sessionMode === 'consumer' ? () => { void openRecoveredSessionHistory(session.parentSessionID) } : !session.error && !snapshotError && audioDevices.error ? async () => { const gated = canaryDesignEnabled() && sessionMode !== 'eval'; const lease = gated ? canaryAIPrivacyGate.captureAuthorization() : () => true; if ((!gated || await canaryAIPrivacyGate.ensureAuthorized()) && lease()) await audioDevices.requestPermissionAndRefresh() } : undefined}
+      onNoticeAction={session.error && terminal && sessionMode === 'consumer' ? () => { void openRecoveredSessionHistory(session.parentSessionID) } : !session.error && !snapshotError && microphoneNotice ? async () => { const gated = canaryDesignEnabled() && sessionMode !== 'eval'; const lease = gated ? canaryAIPrivacyGate.captureAuthorization() : () => true; if ((!gated || await canaryAIPrivacyGate.ensureAuthorized()) && lease()) await audioDevices.requestPermissionAndRefresh() } : undefined}
       deviceGuideSignal={deviceGuideSignal}
       welcomeTitle={sceneCopy?.title || WELCOME_COPY.solo.title}
       welcomeSubtitle={sceneCopy?.subtitle || WELCOME_COPY.solo.subtitle}
