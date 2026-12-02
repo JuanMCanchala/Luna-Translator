@@ -29,6 +29,7 @@ export type PublicConfig = {
   // App.tsx 曾用: defaultProvider / voiceClone / historySharing / benchmarkSharing / annotationStorage / providers
   // BatchBenchmark.tsx 曾用: benchmarkSharing / benchmarkMedia / providers
   configured?: boolean
+  community?: boolean
   defaultProvider: string
   voiceClone: boolean
   historySharing?: boolean
