@@ -1,4 +1,5 @@
 import { omniTargetLanguages } from '@simultrans/ui-shared/src/languageCapabilities'
+import type { PublicProvider } from '@simultrans/ui-shared/src/lib/config'
 
 const storageKey = 'simultrans.showcasePreferences.v1'
 const targetCodes = new Set(omniTargetLanguages.map(({ code }) => code))
@@ -14,6 +15,10 @@ export function sourceLanguagesForProvider(configured: string[] | undefined, com
   return community && provider !== 'aliyun' ? languages.filter((language) => language !== 'de') : languages
 }
 
+export function showcaseSourceOptions(provider: PublicProvider | undefined, fallback: string[]): string[] {
+  return provider?.ready && provider.sourceLanguages?.length ? provider.sourceLanguages : fallback
+}
+
 export type LanguagePreferences = {
   sourceLanguage: string
   targetLanguages: string[]
@@ -27,7 +32,7 @@ type ShowcasePreferences = {
   duoRight?: LanguagePreferences
 }
 
-function readLanguages(value: unknown, fallback = 'zh'): LanguagePreferences | undefined {
+function readLanguages(value: unknown, fallback = 'zh', solo = false): LanguagePreferences | undefined {
   if (!value || typeof value !== 'object') return undefined
   const candidate = value as Partial<LanguagePreferences>
   const targetLanguages = Array.isArray(candidate.targetLanguages)
@@ -35,7 +40,9 @@ function readLanguages(value: unknown, fallback = 'zh'): LanguagePreferences | u
     : []
   if (!targetLanguages.length) return undefined
   return {
-    sourceLanguage: normalizeShowcaseSourceLanguage(candidate.sourceLanguage, fallback),
+    sourceLanguage: !solo && candidate.sourceLanguage === 'de'
+      ? fallback
+      : normalizeShowcaseSourceLanguage(candidate.sourceLanguage, fallback),
     targetLanguages,
     primaryLanguage: targetLanguages.includes(candidate.primaryLanguage || '') ? candidate.primaryLanguage! : targetLanguages[0],
   }
@@ -47,7 +54,7 @@ export function readShowcasePreferences(): ShowcasePreferences {
     if (!value || typeof value !== 'object') return {}
     return {
       mode: value.mode === 'solo' || value.mode === 'duo' ? value.mode : undefined,
-      solo: readLanguages(value.solo),
+      solo: readLanguages(value.solo, 'zh', true),
       duoLeft: readLanguages(value.duoLeft),
       duoRight: readLanguages(value.duoRight, 'en'),
     }

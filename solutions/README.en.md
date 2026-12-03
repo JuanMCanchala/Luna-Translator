@@ -1,6 +1,6 @@
 # Luna interpretation solutions
 
-[Project home](../README.en.md) · [中文](README.md)
+[Project home](../README.md) · [中文](README.md)
 
 Choose a workflow to see the public example or reference architecture and its verification scope.
 

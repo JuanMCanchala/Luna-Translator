@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { readShowcasePreferences, showcaseSourceOptions, writeShowcasePreferences } from './showcasePreferences'
+import { readScenePreferences, writeScenePreferences } from './homeModes'
 import type { MultilingualOutput } from '@simultrans/ui-shared/src/hooks/useMultilingualRealtimeSession'
 import {
   buildDuoShowcaseBubbles,
@@ -418,5 +420,41 @@ describe('multilingual showcase helpers', () => {
   it('keeps an active recorder visible when its peer errors', () => {
     expect(combineDuoStatus('recording', 'error')).toBe('recording')
     expect(combineDuoStatus('finished', 'finished')).toBe('finished')
+  })
+})
+
+describe('community German input', () => {
+  const common = ['zh', 'en']
+  const german = [...common, 'de']
+  const aliyun = { id: 'aliyun', model: 'Qwen LiveTranslate', voiceClone: false, ready: true, sourceLanguages: german }
+  const luna = { ...aliyun, id: 'luna', sourceLanguages: common }
+
+  it('uses the selected ready provider and falls back for older deployments', () => {
+    expect(showcaseSourceOptions(aliyun, common)).toEqual(german)
+    expect(showcaseSourceOptions(luna, common)).toEqual(common)
+    expect(showcaseSourceOptions({ ...aliyun, ready: false }, common)).toEqual(common)
+    expect(showcaseSourceOptions({ ...aliyun, sourceLanguages: undefined }, common)).toEqual(common)
+    expect(showcaseSourceOptions(undefined, common)).toEqual(common)
+  })
+
+  it('remembers German in single-speaker preferences and leaves duo input unchanged', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    })
+    try {
+      const preference = { sourceLanguage: 'de', targetLanguages: ['en'], primaryLanguage: 'en' }
+      writeShowcasePreferences({ solo: preference, duoLeft: preference, duoRight: preference })
+      expect(readShowcasePreferences().solo?.sourceLanguage).toBe('de')
+      expect(readShowcasePreferences().duoLeft?.sourceLanguage).toBe('zh')
+      expect(readShowcasePreferences().duoRight?.sourceLanguage).toBe('en')
+      writeScenePreferences('listen', preference)
+      expect(readScenePreferences('listen').sourceLanguage).toBe('de')
+      writeScenePreferences('conversation', preference)
+      expect(readScenePreferences('conversation').sourceLanguage).toBe('auto')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

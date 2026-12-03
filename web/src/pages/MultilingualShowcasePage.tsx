@@ -33,7 +33,7 @@ import { LiveShareConfirmation } from '../components/LiveShareConfirmation'
 import { SessionShareDialog } from '../components/SessionShareDialog'
 import { ConsumerRecordShare } from '../components/ConsumerRecordShare'
 import { useLiveSharing, existingLiveShare, type ShareSnapshot, type LivePublishStatus } from '../hooks/useLiveSharing'
-import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, sourceLanguagesForProvider, writeShowcasePreferences } from '../lib/showcasePreferences'
+import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, showcaseSourceOptions, writeShowcasePreferences } from '../lib/showcasePreferences'
 import { SessionAudioDownloads } from '../components/SessionAudioDownloads'
 import { SentencePlaybackIcon } from '../components/SentencePlaybackIcon'
 import { Children, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -2012,18 +2012,20 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const providers = useMemo(() => routesForService(routes, service), [routes, service])
   const defaultProvider = preferredShowcaseProvider(providers)?.id || ''
   const [chosenProvider, setChosenProvider] = useState(returnView?.provider || storedMenuSettings.provider || '')
-  const provider = resolveShowcaseProvider(providers, chosenProvider, defaultProvider)
+  const readyProviders = providers.filter((item) => item.ready)
+  const provider = returnView?.provider || (readyProviders.some(({ id }) => id === chosenProvider) ? chosenProvider : defaultProvider)
   const selectedProvider = providers.find((item) => item.id === provider)
   const baseProvider = selectedProvider ? baseProviderID(selectedProvider) : provider
   const translationModel: ShowcaseTranslationModel = 'flash-v2'
   const ttsModel = showcaseTTSModel(provider)
-  const [sourceLanguage, setSourceLanguage] = useState(returnView?.sourceLanguage || (scene ? scenePreferences!.sourceLanguage : (canaryUi && !storedPreferences.solo?.sourceLanguage ? 'auto' : normalizeShowcaseSourceLanguage(storedPreferences.solo?.sourceLanguage))))
-  const sourceOptions = useMemo(() => sourceLanguagesForProvider(config?.consumerSourceLanguages, config?.community, provider, scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages), [config?.consumerSourceLanguages, config?.community, scene, canaryUi, provider])
-  useEffect(() => {
-    if (!returnView && config?.consumerSourceLanguages && !sourceOptions.includes(sourceLanguage)) {
-      setSourceLanguage(sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
-    }
-  }, [config?.consumerSourceLanguages, returnView, sourceOptions, sourceLanguage])
+  const [sourcePreference, setSourceLanguage] = useState(returnView?.sourceLanguage
+    || scenePreferences?.sourceLanguage || storedPreferences.solo?.sourceLanguage || (scene || canaryUi ? 'auto' : 'zh'))
+  const sourceOptions = showcaseSourceOptions(
+    selectedProvider,
+    config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages),
+  )
+  const sourceLanguage = returnView?.sourceLanguage || (sourceOptions.includes(sourcePreference)
+    ? sourcePreference : sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
   const maxSoloTargets = scene === 'conversation' ? 2 : soloTargetLanguageLimit(settingsCatalog)
   const [selectedTargets, setTargetLanguages] = useState<string[]>(returnView?.targetLanguages || scenePreferences?.targetLanguages || storedPreferences.solo?.targetLanguages || ['en'])
   const [primaryLanguage, setPrimaryLanguage] = useState(returnView?.primaryLanguage || scenePreferences?.primaryLanguage || storedPreferences.solo?.primaryLanguage || 'en')
@@ -2046,9 +2048,9 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
     if (!returnView && targetLanguages.join(',') !== selectedTargets.join(',')) setTargetLanguages(targetLanguages)
   }, [returnView, targetLanguages, selectedTargets])
   useEffect(() => {
-    if (scene) writeScenePreferences(scene, { sourceLanguage, targetLanguages, primaryLanguage })
-    else writeShowcasePreferences({ solo: { sourceLanguage, targetLanguages, primaryLanguage } })
-  }, [scene, sourceLanguage, targetLanguages, primaryLanguage])
+    if (scene) writeScenePreferences(scene, { sourceLanguage: sourcePreference, targetLanguages, primaryLanguage })
+    else writeShowcasePreferences({ solo: { sourceLanguage: sourcePreference, targetLanguages, primaryLanguage } })
+  }, [scene, sourcePreference, targetLanguages, primaryLanguage])
   // Browser output routing cannot reliably identify separate headphones. Scene
   // sessions start with captions; the listener can explicitly enable one output.
   const [muted, setMuted] = useState(Boolean(scene))
@@ -2302,6 +2304,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const actualInputLabel = service === 'websocket' && session.audioProcessingDiagnostics
     ? session.audioProcessingDiagnostics.inputDeviceLabel || '麦克风（名称未公开）'
     : selectedAudioDeviceLabel(audioDevices.inputDevices, inputDeviceId, audioDevices.defaultInputDeviceLabel, '系统默认麦克风（具体设备由系统决定）')
+  const microphoneNotice = communityAudio.pcm ? '' : audioDevices.error
   const checkpointInput = useMemo(() => (
     sessionMode === 'consumer' && session.parentSessionID && historyRows.length > 0
       ? buildConsumerHistoryInput({
@@ -2310,6 +2313,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           sourceLanguage,
           targetLanguages: displayLanguageOrder,
           durationMs: startedAtRef.current > 0 ? Date.now() - startedAtRef.current : 0,
+          startedAt: session.recordingStartedAt || startedAtRef.current,
           devices: {
             inputs: [{
               label: actualInputLabel,
@@ -2323,7 +2327,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           traceId: session.traceId,
         })
       : null
-  ), [actualInputLabel, audioDevices.defaultOutputDeviceLabel, audioDevices.outputDevices, displayLanguageOrder, historyRows, outputDeviceId, provider, session.parentSessionID, session.traceId, sessionMode, sessionSettings, sourceLanguage])
+  ), [actualInputLabel, audioDevices.defaultOutputDeviceLabel, audioDevices.outputDevices, displayLanguageOrder, historyRows, outputDeviceId, provider, session.parentSessionID, session.recordingStartedAt, session.traceId, sessionMode, sessionSettings, sourceLanguage])
   useConsumerHistoryCheckpoint(checkpointInput, busyStatus(session.status))
   useEffect(() => {
     if (loggedIn) void retryConsumerHistoryCheckpoints()
@@ -2480,6 +2484,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       sourceLanguage,
       targetLanguages: displayLanguageOrder,
       durationMs: startedAtRef.current > 0 ? Date.now() - startedAtRef.current : 0,
+      startedAt: session.recordingStartedAt || startedAtRef.current,
       devices: {
         inputs: [{
           label: actualInputLabel,
@@ -2508,7 +2513,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       setHistorySaving(false)
       setSnapshotError(caught instanceof Error ? caught.message : '无法保存同传历史记录。')
     })
-  }, [audioDevices.defaultInputDeviceLabel, audioDevices.defaultOutputDeviceLabel, audioDevices.inputDevices, audioDevices.outputDevices, completionRequested, displayLanguageOrder, historyRows, inputDeviceId, outputDeviceId, provider, session.parentSessionID, session.status, session.outputs, session.traceId, sessionMode, sessionSettings, sourceLanguage])
+  }, [audioDevices.defaultInputDeviceLabel, audioDevices.defaultOutputDeviceLabel, audioDevices.inputDevices, audioDevices.outputDevices, completionRequested, displayLanguageOrder, historyRows, inputDeviceId, outputDeviceId, provider, session.parentSessionID, session.recordingStartedAt, session.status, session.outputs, session.traceId, sessionMode, sessionSettings, sourceLanguage])
   const feedback = useSentenceFeedback(visibleSessionId)
   const terminal = completionRequested || terminalStatus(session.status) || Boolean(returnView && session.status === 'idle')
   useModelInputArchive([visibleSessionId], terminal && sessionMode === 'consumer', playback.capture)
@@ -2786,6 +2791,13 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       <div className="realtime-showcase-settings-title"><strong>{translate(quickAudioEnabled ? '模式设置' : busy ? SETTINGS_PANEL_COPY.busy.title : 'Luna-LT-Flash 同传设置')}</strong>{!quickAudioEnabled && <span>{translate(recording ? SETTINGS_PANEL_COPY.busy.subtitle : SETTINGS_PANEL_COPY.solo.subtitle)}</span>}</div>
       <ShowcaseSettingsInfoDialog topic={settingsInfoTopic} onClose={closeSettingsInfo} />
       <div className="showcase-panel-fields">
+        {!busy && !terminal && readyProviders.length > 1 && <PanelRow label={translate('翻译服务')}>
+          <DeviceCombobox ariaLabel={translate('选择翻译服务')} options={readyProviders.map(({ id, model }) => ({ value: id, label: model }))}
+            value={provider} disabled={false} onChange={(id) => {
+              menuSettingsTouchedRef.current = true
+              setChosenProvider(id)
+            }} />
+        </PanelRow>}
         {(quickAudioEnabled || !busy || recording) && <PanelRow label={translate('输入设备')}><DeviceCombobox ariaLabel={translate('选择输入设备')} options={inputOptions} value={inputDeviceId} disabled={deviceSwitching || (busy && !recording)} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeInputDevice(value) }} /></PanelRow>}
         {recording && session.inputDeviceSwitching && <p className="showcase-output-device-hint">正在切换麦克风，当前设备：{actualInputLabel}</p>}
         {(!busy || recording) && isHeadsetEarpieceLabel(selectedInputLabel) && <p className="showcase-output-device-hint">浏览器将 Headset earpiece 列为输入设备；名称不能确认实际收音麦克风。</p>}
@@ -2913,8 +2925,8 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       busy={busy}
       restoreHeader={completionRequested}
       infoNotice={session.completionReason === 'session_time_limit' ? sessionTimeLimitNotice
-        : config?.consumerVoiceCloneRequired ? '已开启音色克隆，译音使用本次说话的音色。' : undefined}
-      infoNoticeDismissible={Boolean(canaryUi && config?.consumerVoiceCloneRequired && session.completionReason !== 'session_time_limit')}
+        : session.sourceWarning || (config?.consumerVoiceCloneRequired ? '已开启音色克隆，译音使用本次说话的音色。' : undefined)}
+      infoNoticeDismissible={Boolean(canaryUi && config?.consumerVoiceCloneRequired && !session.sourceWarning && session.completionReason !== 'session_time_limit')}
       endingNotice={sessionEnding.notice}
       liveSnapshot={sessionMode === 'consumer' && session.parentSessionID ? { ...(checkpointInput || { sessionId: session.parentSessionID, sourceLanguage, targetLanguage: targetLanguages[0], durationMs: 0, sourceText: '', translationText: '', units: [] }), units: Object.entries(rowsByPrimaryLanguage).flatMap(([layoutLanguage, layoutRows]) => layoutRows.map(row => ({ id: row.id, source: row.source, text: row.translations[layoutLanguage] || '', translations: row.translations, startMs: row.startMs, outputAudioStarts: row.outputAudioStarts, outputAudioEnds: row.outputAudioEnds, layoutLanguage }))), targetLanguages } : undefined}
       liveStatus={terminalStatus(session.status) ? 'ended' : session.paused ? 'paused' : 'live'}
@@ -2946,9 +2958,9 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           }]} />}
         </div>
       )}
-      notice={(session.error && terminal && sessionMode === 'consumer' ? `${session.error} 点击尝试读取后台保存的转录记录。` : session.error) || snapshotError || audioDevices.error || historySync.sharedHistoryError || (!ready && health.available === false ? health.reason || 'S2ST 服务暂时不可用。' : '')}
+      notice={(session.error && terminal && sessionMode === 'consumer' ? `${session.error} 点击尝试读取后台保存的转录记录。` : session.error) || snapshotError || microphoneNotice || historySync.sharedHistoryError || (!ready && health.available === false ? health.reason || 'S2ST 服务暂时不可用。' : '')}
       noticeActionOpensDevices={!(session.error && terminal && sessionMode === 'consumer')}
-      onNoticeAction={session.error && terminal && sessionMode === 'consumer' ? () => { void openRecoveredSessionHistory(session.parentSessionID) } : !session.error && !snapshotError && audioDevices.error ? async () => { const gated = canaryDesignEnabled() && sessionMode !== 'eval'; const lease = gated ? canaryAIPrivacyGate.captureAuthorization() : () => true; if ((!gated || await canaryAIPrivacyGate.ensureAuthorized()) && lease()) await audioDevices.requestPermissionAndRefresh() } : undefined}
+      onNoticeAction={session.error && terminal && sessionMode === 'consumer' ? () => { void openRecoveredSessionHistory(session.parentSessionID) } : !session.error && !snapshotError && microphoneNotice ? async () => { const gated = canaryDesignEnabled() && sessionMode !== 'eval'; const lease = gated ? canaryAIPrivacyGate.captureAuthorization() : () => true; if ((!gated || await canaryAIPrivacyGate.ensureAuthorized()) && lease()) await audioDevices.requestPermissionAndRefresh() } : undefined}
       deviceGuideSignal={deviceGuideSignal}
       welcomeTitle={sceneCopy?.title || WELCOME_COPY.solo.title}
       welcomeSubtitle={sceneCopy?.subtitle || WELCOME_COPY.solo.subtitle}
@@ -3503,6 +3515,7 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
           sourceLanguage: leftSourceLanguage === rightSourceLanguage ? leftSourceLanguage : 'auto',
           targetLanguages: [...new Set([...leftTargetLanguages, ...rightTargetLanguages])],
           durationMs: startedAtRef.current > 0 ? Date.now() - startedAtRef.current : 0,
+          startedAt: startedAtRef.current,
           devices: {
             inputs: microphoneMode === 'stereo'
               ? [{ side: 'shared', label: selectedAudioDeviceLabel(audioDevices.inputDevices, stereoDeviceId, audioDevices.defaultInputDeviceLabel, '系统默认麦克风（具体设备由系统决定）') }]
@@ -3567,6 +3580,7 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
       sourceLanguage: leftSourceLanguage === rightSourceLanguage ? leftSourceLanguage : 'auto',
       targetLanguages,
       durationMs: startedAtRef.current > 0 ? Date.now() - startedAtRef.current : 0,
+      startedAt: startedAtRef.current,
       devices: {
         inputs: microphoneMode === 'stereo'
           ? [{
@@ -4121,7 +4135,7 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
       muted={muted}
       busy={busy}
       restoreHeader={completionRequested}
-      infoNotice={leftSession.completionReason === 'session_time_limit' || rightSession.completionReason === 'session_time_limit' ? sessionTimeLimitNotice : undefined}
+      infoNotice={leftSession.completionReason === 'session_time_limit' || rightSession.completionReason === 'session_time_limit' ? sessionTimeLimitNotice : leftSession.sourceWarning || rightSession.sourceWarning}
       endingNotice={sessionEnding.notice}
       liveSnapshot={sessionMode === 'consumer' && checkpointSessionIDs.length === 2 ? { ...(checkpointInput || { sessionId: checkpointSessionIDs.join(':'), sourceLanguage: leftSourceLanguage, targetLanguage: leftTargetLanguages[0], durationMs: 0, sourceText: '', translationText: '', units: [] }), targetLanguages: [...new Set([...leftTargetLanguages, ...rightTargetLanguages])] } : undefined}
       liveStatus={terminalStatus(status) ? 'ended' : leftSession.paused && rightSession.paused ? 'paused' : 'live'}

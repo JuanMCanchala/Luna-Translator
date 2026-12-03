@@ -299,17 +299,22 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 	defaultID := ""
 	for _, id := range []string{"demo", "luna", "aliyun"} {
 		if p := a.providers[id]; p != nil {
-			if p.Ready() && defaultID == "" {
+			ready := p.Ready()
+			if ready && defaultID == "" {
 				defaultID = id
 			}
-			providers = append(providers, map[string]any{"id": id, "ready": p.Ready(), "configured": p.Ready(), "model": map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "aliyun": "Qwen LiveTranslate"}[id], "voiceClone": false, "reason": "Configure provider credentials in the backend .env"})
+			entry := map[string]any{
+				"id": id, "ready": ready, "configured": ready, "voiceClone": false,
+				"model":  map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "aliyun": "Qwen LiveTranslate"}[id],
+				"reason": "Configure provider credentials in the backend .env",
+			}
+			if ready {
+				entry["sourceLanguages"] = sourceLanguagesForProvider(id)
+			}
+			providers = append(providers, entry)
 		}
 	}
-	consumerSourceLanguages := []string{"zh", "en"}
-	if provider := a.providers["aliyun"]; provider != nil && provider.Ready() {
-		consumerSourceLanguages = append(consumerSourceLanguages, "de")
-	}
-	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": consumerSourceLanguages, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})
+	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})
 }
 func (a *App) preflight(w http.ResponseWriter, r *http.Request) {
 	var b struct{ Provider string }
@@ -369,11 +374,16 @@ func (a *App) createHistory(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	rec["id"] = id
-	if old != nil {
-		rec["createdAt"] = old["createdAt"]
-	} else {
-		rec["createdAt"] = time.Now().UTC().Format(time.RFC3339Nano)
+	now := time.Now()
+	createdAt := historyTime(old["createdAt"])
+	if createdAt.IsZero() {
+		createdAt = now
 	}
+	settings, _ := rec["settings"].(map[string]any)
+	if startedAt := historyTime(settings["startedAt"]); !startedAt.IsZero() && startedAt.Before(createdAt) && !startedAt.After(now) {
+		createdAt = startedAt
+	}
+	rec["createdAt"] = createdAt.UTC().Format(time.RFC3339Nano)
 	rec["titleStatus"] = "fallback"
 	if rec["title"] == nil {
 		rec["title"] = "同传记录"
@@ -390,6 +400,13 @@ func (a *App) createHistory(w http.ResponseWriter, r *http.Request) {
 	}
 	respond(w, 201, rec)
 }
+
+func historyTime(value any) time.Time {
+	raw, _ := value.(string)
+	parsed, _ := time.Parse(time.RFC3339Nano, raw)
+	return parsed
+}
+
 func (a *App) listHistory(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -406,7 +423,9 @@ func (a *App) listHistory(w http.ResponseWriter, r *http.Request) {
 		}
 		list = append(list, copy)
 	}
-	sort.Slice(list, func(i, j int) bool { return fmt.Sprint(list[i]["createdAt"]) > fmt.Sprint(list[j]["createdAt"]) })
+	sort.Slice(list, func(i, j int) bool {
+		return historyTime(list[i]["createdAt"]).After(historyTime(list[j]["createdAt"]))
+	})
 	respond(w, 200, map[string]any{"records": list})
 }
 func (a *App) lookupHistory(w http.ResponseWriter, r *http.Request) {

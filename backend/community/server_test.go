@@ -4,8 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"github.com/gorilla/websocket"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,6 +17,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/gorilla/websocket"
 )
 
 func request(t *testing.T, a *App, method, path, token string, body any) (int, map[string]any) {
@@ -175,6 +178,42 @@ func TestHistoryCheckpointPreservesFinalRecord(t *testing.T) {
 	}
 }
 
+func TestHistoryUsesRecordingStart(t *testing.T) {
+	app := testApp(t, t.TempDir())
+	token := app.issueToken()
+	const path = "/api/consumer/history"
+	const start = "2026-01-01T12:00:00Z"
+	const later = "2026-01-01T12:00:00.2Z"
+	post := func(sid, startedAt string) map[string]any {
+		t.Helper()
+		status, record := request(t, app, "POST", path, token, map[string]any{
+			"sessionId": sid, "settings": map[string]string{"startedAt": startedAt},
+		})
+		if status != http.StatusCreated {
+			t.Fatalf("save history: %d %v", status, record)
+		}
+		return record
+	}
+	laterRecord := post("later", later)
+	earlierRecord := post("earlier", start)
+	if laterRecord["createdAt"] != later || earlierRecord["createdAt"] != start {
+		t.Fatalf("history did not keep the recording timestamps: %v %v", laterRecord, earlierRecord)
+	}
+	if replay := post("earlier", later); replay["id"] != earlierRecord["id"] || replay["createdAt"] != start {
+		t.Fatalf("a later checkpoint changed the start: %v", replay)
+	}
+	_, listing := request(t, app, "GET", path, token, nil)
+	records := listing["records"].([]any)
+	if records[0].(map[string]any)["id"] != laterRecord["id"] {
+		t.Fatalf("history sorted by save order instead of start time: %v", records)
+	}
+	fallback := post("legacy", "invalid")
+	future := time.Now().Add(time.Hour).UTC().Format(time.RFC3339Nano)
+	if historyTime(fallback["createdAt"]).Before(time.Now().Add(-time.Minute)) || post("legacy", future)["createdAt"] != fallback["createdAt"] {
+		t.Fatal("invalid or future starts should fall back to the original save time")
+	}
+}
+
 func TestWebSocketTicketAndDemoAudio(t *testing.T) {
 	a := testApp(t, t.TempDir())
 	server := httptest.NewServer(a)
@@ -327,43 +366,127 @@ func TestComposedStreamWaitsForFinalASR(t *testing.T) {
 	}
 }
 
-
-func TestPublicConfigExposesGermanOnlyWhenAliyunIsReady(t *testing.T) {
-	app := testApp(t, t.TempDir())
-	read := func() []any {
-		t.Helper()
-		w := httptest.NewRecorder()
-		app.publicConfig(w, httptest.NewRequest(http.MethodGet, "/api/config", nil))
-		var config map[string]any
-		if err := json.Unmarshal(w.Body.Bytes(), &config); err != nil {
-			t.Fatal(err)
-		}
-		languages, ok := config["consumerSourceLanguages"].([]any)
-		if !ok {
-			t.Fatalf("unexpected source language config: %#v", config["consumerSourceLanguages"])
-		}
-		return languages
-	}
-	if got := read(); !reflect.DeepEqual(got, []any{"zh", "en"}) {
-		t.Fatalf("demo source languages = %#v, want zh/en", got)
-	}
-	app.providers["aliyun"] = demoProvider{}
-	if got := read(); !reflect.DeepEqual(got, []any{"zh", "en", "de"}) {
-		t.Fatalf("Aliyun source languages = %#v, want zh/en/de", got)
-	}
-}
-
-func TestSupportsSourceLanguageByProvider(t *testing.T) {
-	cases := []struct { provider, language string; want bool }{
-		{"aliyun", "de", true}, {"aliyun", "zh", true}, {"aliyun", "en", true},
-		{"luna", "de", false}, {"demo", "de", false}, {"luna", "en", true},
-		{"unknown", "de", false},
+func TestSourceLanguagesForProvider(t *testing.T) {
+	cases := []struct {
+		provider string
+		want     []string
+	}{
+		{"aliyun", []string{"zh", "en", "de"}},
+		{"luna", []string{"zh", "en"}},
+		{"demo", []string{"zh", "en"}},
+		{"unknown", nil},
 	}
 	for _, tc := range cases {
-		t.Run(tc.provider+"/"+tc.language, func(t *testing.T) {
-			if got := supportsSourceLanguage(tc.provider, tc.language); got != tc.want {
-				t.Fatalf("supportsSourceLanguage(%q, %q) = %v, want %v", tc.provider, tc.language, got, tc.want)
+		t.Run(tc.provider, func(t *testing.T) {
+			if got := sourceLanguagesForProvider(tc.provider); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("sourceLanguagesForProvider(%q) = %#v, want %#v", tc.provider, got, tc.want)
 			}
 		})
 	}
+}
+
+type networkFailureProvider struct{}
+
+func (networkFailureProvider) Name() string { return "network-test" }
+func (networkFailureProvider) Ready() bool  { return true }
+func (networkFailureProvider) Run(_ context.Context, _ core.SessionConfig, _ <-chan []byte, _ chan<- core.Event) error {
+	return fmt.Errorf("upstream: %w", &net.OpError{Op: "read", Net: "tcp", Err: io.ErrUnexpectedEOF})
+}
+
+func TestCommunityProviderFailures(t *testing.T) {
+	for _, sourceOnly := range []bool{false, true} {
+		t.Run(fmt.Sprintf("source-only-%t", sourceOnly), func(t *testing.T) {
+			app := testApp(t, t.TempDir())
+			app.providers["luna"] = networkFailureProvider{}
+			if sourceOnly {
+				app.providers["luna"] = demoProvider{}
+				app.asr = networkFailureProvider{}
+			}
+			ws := dialCommunityStream(t, app, "luna")
+			var event core.Event
+			if err := ws.ReadJSON(&event); err != nil {
+				t.Fatal(err)
+			}
+			if !sourceOnly {
+				if event.Type != "error" || event.Code != "provider_network_error" || strings.Contains(event.Error, "tcp") {
+					t.Fatalf("unexpected client error: %+v", event)
+				}
+				return
+			}
+			for event.Type != "asr_error" {
+				if err := ws.ReadJSON(&event); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if event.Error != "" {
+				t.Fatalf("ASR warning exposed the raw error: %s", event.Error)
+			}
+			for range 70 {
+				if err := ws.WriteMessage(websocket.BinaryMessage, make([]byte, 1000)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := ws.WriteJSON(map[string]string{"type": "stop"}); err != nil {
+				t.Fatal(err)
+			}
+			translated := false
+			for {
+				event = core.Event{}
+				if err := ws.ReadJSON(&event); err != nil {
+					t.Fatal(err)
+				}
+				translated = translated || event.Type == "translation_done"
+				if event.State == "finished" {
+					break
+				}
+				if event.Type == "error" {
+					t.Fatalf("recognition failure interrupted translation: %+v", event)
+				}
+			}
+			if !translated {
+				t.Fatal("translation did not finish after recognition failed")
+			}
+		})
+	}
+}
+
+func TestCommunityStreamCancelWithoutSocketClose(t *testing.T) {
+	app := testApp(t, t.TempDir())
+	ws := dialCommunityStream(t, app, "demo")
+	if err := ws.WriteJSON(map[string]string{"type": "cancel"}); err != nil {
+		t.Fatal(err)
+	}
+	for {
+		var event core.Event
+		if err := ws.ReadJSON(&event); err != nil {
+			if _, ok := err.(*websocket.CloseError); !ok {
+				t.Fatalf("cancel did not close the stream: %v", err)
+			}
+			return
+		}
+		if event.State == "finished" {
+			t.Fatal("cancel was treated as a normal stop")
+		}
+	}
+}
+
+func dialCommunityStream(t *testing.T, app *App, provider string) *websocket.Conn {
+	t.Helper()
+	server := httptest.NewServer(app)
+	t.Cleanup(server.Close)
+	_, admitted := request(t, app, "POST", "/api/consumer/ws/session", app.issueToken(), map[string]string{"provider": provider})
+	ws, _, err := websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(server.URL, "http")+"/ws/translate", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ws.Close() })
+	_ = ws.SetReadDeadline(time.Now().Add(3 * time.Second))
+	if err := ws.WriteJSON(map[string]any{"type": "start", "provider": provider, "sessionId": admitted["sessionId"], "ticket": admitted["ticket"], "sourceLanguage": "zh", "targetLanguages": []string{"en"}}); err != nil {
+		t.Fatal(err)
+	}
+	var event core.Event
+	if err := ws.ReadJSON(&event); err != nil || event.Type != "session_started" {
+		t.Fatalf("start stream: %+v %v", event, err)
+	}
+	return ws
 }

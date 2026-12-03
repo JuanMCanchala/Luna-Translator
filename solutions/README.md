@@ -1,6 +1,6 @@
 # Luna 同传解决方案
 
-[项目首页](../README.md) · [English](README.en.md)
+[项目首页](../README.zh-CN.md) · [English](README.en.md)
 
 按业务场景选择公开示例或参考架构。各场景页列明可用版本和验证范围。
 

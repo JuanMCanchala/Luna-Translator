@@ -69,6 +69,7 @@ type Event struct {
 	State                          string   `json:"state,omitempty"`
 	VoiceMode                      string   `json:"voiceMode,omitempty"`
 	Error                          string   `json:"error,omitempty"`
+	Code                           string   `json:"code,omitempty"`
 	// Seq is the per-session downlink sequence number of a resumable
 	// /ws/translate session (server/ws_resume.go). Only non-audio events are
 	// numbered; zero (omitted) everywhere else, so other sessions and every

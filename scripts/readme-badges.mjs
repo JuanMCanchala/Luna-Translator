@@ -46,6 +46,11 @@ const HERO_CARD = {
   height: 55, radius: 10, rankX: 31, rankRadius: 17, rankSize: 19, multiRankSize: 15,
   textX: 58, topY: 22, topSize: 9, mainY: 39, mainSize: 13.5, padding: 16, minWidth: 320,
 };
+const TOPIC_CARD = {
+  ...RECORD_CARD, height: 44, insetY: 3, rankX: 20, rankRadius: 12, rankSize: 13,
+  textX: 39, topY: 19, topSize: 11.5, topWeight: 700, topLetterSpacing: 0,
+  mainY: 32, mainSize: 11.5, padding: 9, minWidth: 145,
+};
 const FIRST_PLACE_MEDAL = { rank: 1, rankLabel: '#1', layout: { ...HERO_CARD, mainY: 25, topY: 41 } };
 const BUTTON = {
   primary: {
@@ -59,8 +64,13 @@ const BUTTON = {
 };
 const README = {
   zh: {
-    file: 'README.md',
+    file: 'README.zh-CN.md',
     recordsAnchor: '#榜单记录',
+    trendshiftDailyBadgeTitle: 'Trendshift 官方成就 · TypeScript 日榜',
+    topicRankingTitle: 'GitHub 主题榜 · 按 Star 排序',
+    topicFirstPlacesCaption: '多个同声传译相关主题榜单第一',
+    featuredNote: 'Trendshift 官方成就置顶。',
+    officialRecord: '官方成就',
     period: { daily: '日榜', weekly: '周榜', monthly: '月榜' },
     all: '全语言',
     head: '| 名次 | 获得时间（UTC） | 徽章 | 说明 |',
@@ -70,8 +80,13 @@ const README = {
     generated: '<!-- 由 scripts/readme-badges.mjs 生成，请修改 docs/rankings.json 后重新运行 -->',
   },
   en: {
-    file: 'README.en.md',
+    file: 'README.md',
     recordsAnchor: '#rankings',
+    trendshiftDailyBadgeTitle: 'Official Trendshift achievement · TypeScript daily',
+    topicRankingTitle: 'GitHub Topics · Ranked by stars',
+    topicFirstPlacesCaption: 'No. 1 in multiple GitHub topics for simultaneous translation',
+    featuredNote: 'The official Trendshift achievement appears first.',
+    officialRecord: 'Official achievement',
     period: { daily: 'daily', weekly: 'weekly', monthly: 'monthly' },
     all: 'all languages',
     head: '| Rank | Achieved (UTC) | Badge | Notes |',
@@ -110,19 +125,24 @@ function textWidth(text, size, letterSpacing = 0) {
 }
 
 function cardWidth(cards, layout) {
+  const topLetterSpacing = layout.topLetterSpacing ?? 0.8;
   return Math.max(layout.minWidth, ...cards.map(({ top, main }) =>
-    Math.ceil(layout.textX + Math.max(textWidth(main, layout.mainSize), textWidth(top, layout.topSize, 0.8)) + layout.padding)));
+    Math.ceil(layout.textX + Math.max(textWidth(main, layout.mainSize), textWidth(top, layout.topSize, topLetterSpacing)) + layout.padding)));
 }
 
 function cardSvg({ rank, rankLabel = String(rank), top, main, title }, width, layout, c) {
-  const { height, radius, rankX, rankRadius, rankSize, multiRankSize, textX, topY, topSize, mainY, mainSize } = layout;
+  const {
+    height, radius, insetY = 0, rankX, rankRadius, rankSize, multiRankSize,
+    textX, topY, topSize, topWeight = 600, topLetterSpacing = 0.8, mainY, mainSize,
+  } = layout;
   const fontSize = rank >= 10 ? multiRankSize : rankSize;
+  const topFill = topWeight === 700 ? c.main : c.top;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(title)}">
   <title>${esc(title)}</title>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="${radius}" fill="${c.bg}" stroke="${c.stroke}"/>
+  <rect x="0.5" y="${insetY + 0.5}" width="${width - 1}" height="${height - 2 * insetY - 1}" rx="${radius}" fill="${c.bg}" stroke="${c.stroke}"/>
   <circle cx="${rankX}" cy="${height / 2}" r="${rankRadius}" fill="${c.disc}"/>
-  <text x="${rankX}" y="${Math.round(height / 2 + fontSize / 3)}" text-anchor="middle" font-family="${FONT}" font-size="${fontSize}" font-weight="700" fill="${c.rank}">${esc(rankLabel)}</text>
-  <text x="${textX}" y="${topY}" font-family="${FONT}" font-size="${topSize}" font-weight="600" letter-spacing="0.8" fill="${c.top}">${esc(top)}</text>
+  <text x="${rankX}" y="${Math.round(height / 2 + fontSize / 3)}" text-anchor="middle" font-family="${FONT}" font-size="${fontSize}" font-weight="700" fill="${c.rank}">${esc(rankLabel)}</text>${top ? `
+  <text x="${textX}" y="${topY}" font-family="${FONT}" font-size="${topSize}" font-weight="${topWeight}" letter-spacing="${topLetterSpacing}" fill="${topFill}">${esc(top)}</text>` : ''}
   <text x="${textX}" y="${mainY}" font-family="${FONT}" font-size="${mainSize}" font-weight="700" fill="${c.main}">${esc(main)}</text>
 </svg>
 `;
@@ -130,6 +150,13 @@ function cardSvg({ rank, rankLabel = String(rank), top, main, title }, width, la
 
 function linkedCard(file, title, width, height, url) {
   return `<a href="${esc(url)}"><picture><source media="(prefers-color-scheme: dark)" srcset="${file}-dark.svg" /><img src="${file}.svg" alt="${esc(title)}" width="${width}" height="${height}" /></picture></a>`;
+}
+
+function writeCard(outputs, card, width, layout) {
+  const palette = MEDAL_CARDS[card.rank] ?? CARD;
+  outputs.set(`${card.file}.svg`, cardSvg(card, width, layout, palette.light));
+  outputs.set(`${card.file}-dark.svg`, cardSvg(card, width, layout, palette.dark));
+  return linkedCard(card.file, card.title, width, layout.height, card.url);
 }
 
 function buttonSvg({ label, kind, go }, theme) {
@@ -172,44 +199,52 @@ function trendingCard(entry) {
   const source = isTrendshift ? 'TRENDSHIFT SNAPSHOT' : 'GITHUB TRENDING';
   const top = `${source} · ${fmtDate(entry.date)}`;
   if (entry.rank === 1) {
-    return { ...FIRST_PLACE_MEDAL, top, main: name, title: `${name} · ${top} · #1`, link: () => entry.url };
+    return { ...FIRST_PLACE_MEDAL, top, main: name, title: `${name} · ${top} · #1`, url: entry.url };
   }
   const main = `#${entry.rank} ${name}`;
-  return { rank: entry.rank, top, main, title: `${top} ${main}`, link: () => entry.url };
+  return { rank: entry.rank, top, main, title: `${top} ${main}`, url: entry.url };
 }
 
-function topicsCard(topics) {
-  const ranked = topics.filter((t) => Number.isInteger(t.rank));
-  const firsts = ranked.filter((t) => t.rank === 1);
-  if (firsts.length >= 2) {
+function topicBadges(lang, topics, outputs) {
+  const ranked = topics.filter(({ rank }) => Number.isInteger(rank) && rank >= 1 && rank <= 3);
+  const firsts = ranked.filter(({ rank }) => rank === 1);
+  const featured = firsts.length
+    ? firsts.sort((a, b) => (b.checkedAt ?? '').localeCompare(a.checkedAt ?? ''))
+    : ranked.sort((a, b) => a.rank - b.rank).slice(0, 1);
+  const cards = featured.map(({ topic, name, rank }) => {
+    const label = name?.[lang] ?? name?.en ?? topic;
+    const split = lang === 'en' ? label.lastIndexOf(' ') : -1;
     return {
-      ...FIRST_PLACE_MEDAL,
-      top: 'RANKED BY STARS', main: `${firsts.length} GitHub Topics`,
-      title: `#1 in ${firsts.length} GitHub topics by stars`, link: (lang) => README[lang].recordsAnchor,
+      file: `${ASSETS}/topic-${topic}-${lang}`,
+      title: `${label} · #${rank} · ${README[lang].topicRankingTitle}`,
+      rank, rankLabel: `#${rank}`, url: topicUrl(topic),
+      top: split < 0 ? '' : label.slice(0, split),
+      main: split < 0 ? label : label.slice(split + 1),
     };
-  }
-  const best = [...ranked].sort((a, b) => a.rank - b.rank)[0];
-  if (!best || best.rank > 3) return null;
-  if (best.rank === 1) {
-    return {
-      ...FIRST_PLACE_MEDAL,
-      top: 'GITHUB TOPIC · BY STARS', main: best.name.en,
-      title: `${best.name.en} · GitHub Topic #1 by stars`, link: () => topicUrl(best.topic),
-    };
-  }
-  return { rank: best.rank, top: 'GITHUB TOPIC · BY STARS', main: `#${best.rank} ${best.name.en}`, title: `GitHub topic ${best.topic}: #${best.rank} by stars`, link: () => topicUrl(best.topic) };
+  });
+  const width = cardWidth(cards, TOPIC_CARD);
+  return cards.map((card) => {
+    const layout = card.top ? TOPIC_CARD : { ...TOPIC_CARD, mainY: 26 };
+    return writeCard(outputs, card, width, layout);
+  });
 }
 
-function heroBlock(lang, data, cards) {
-  const lines = [README[lang].generated, '<p align="center">'];
-  const id = data.trendshift?.repositoryId;
-  if (id) {
-    lines.push(`  <a href="https://trendshift.io/repositories/${id}"><img src="https://trendshift.io/api/badge/repositories/${id}" alt="${esc(data.repo)} | Trendshift" width="250" height="55" /></a>`);
+function trendshiftDailyBadge(lang, id, width) {
+  const achievementsUrl = `https://trendshift.io/repositories/${id}#achievements`;
+  const badgeUrl = `https://trendshift.io/api/badge/trendshift/repositories/${id}/daily?language=TypeScript`;
+  return `<a href="${achievementsUrl}"><img src="${badgeUrl}" alt="${esc(README[lang].trendshiftDailyBadgeTitle)}" width="${width}" /></a>`;
+}
+
+function heroBlock(lang, trending, topics) {
+  const t = README[lang];
+  const lines = [t.generated];
+  if (trending) lines.push('<p align="center">', `  ${trending}`, '</p>');
+  if (topics.length) {
+    const caption = topics.length > 1 ? t.topicFirstPlacesCaption : t.topicRankingTitle;
+    lines.push('<p align="center">', ...topics.map((badge) => `  ${badge}`),
+      '  <br />',
+      `  <sub><a href="${t.recordsAnchor}">${caption}</a></sub>`, '</p>');
   }
-  for (const c of cards) {
-    lines.push(`  ${linkedCard(`${ASSETS}/${c.file}`, c.title, c.width, HERO_CARD.height, c.link(lang))}`);
-  }
-  lines.push('</p>');
   return lines.join('\n');
 }
 
@@ -274,40 +309,41 @@ function recordBadge(entry, topicNames) {
   if (entry.source === 'topic') {
     const name = topicNames.get(entry.scope);
     const main = name && name !== entry.scope ? name : entry.scope.replaceAll('-', ' ').replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
-    return { file, title, rank: entry.rank, top: 'GITHUB TOPIC · BY STARS', main };
+    return { file, title, url: entry.url, rank: entry.rank, top: 'GITHUB TOPIC · BY STARS', main };
   }
   const source = entry.source === 'trendshift' ? 'TRENDSHIFT' : 'GITHUB TRENDING';
   const main = entry.scope === 'all' ? 'All languages' : entry.scope;
-  return { file, title, rank: entry.rank, top: `${source} · ${entry.period.toUpperCase()}`, main };
+  return { file, title, url: entry.url, rank: entry.rank, top: `${source} · ${entry.period.toUpperCase()}`, main };
 }
 
 function rankingRecords(data, outputs) {
   const allLanguages = (entry) => entry.source !== 'topic' && entry.scope === 'all';
   const topicNames = new Map(data.topics.map((topic) => [topic.topic, topic.name?.en]));
+  const officialDate = data.trendshift?.repositoryId && data.trendshift.officialDailyTypeScriptDate;
   const records = recordGroups(historyEntries(data)).map((history) => {
     const best = history.at(-1);
-    return { ...best, card: recordBadge(best, topicNames) };
+    const featured = officialDate && best.rank === 1 && boardKey(best) === 'trendshift/daily/typescript';
+    return { ...best, officialDate: featured ? officialDate : null, card: recordBadge(best, topicNames) };
   });
-  records.sort((a, b) => a.rank - b.rank
+  records.sort((a, b) => Number(Boolean(b.officialDate)) - Number(Boolean(a.officialDate))
+    || a.rank - b.rank
     || Number(allLanguages(b)) - Number(allLanguages(a))
     || recordDate(b).localeCompare(recordDate(a))
     || boardKey(a).localeCompare(boardKey(b)));
   const width = cardWidth(records.map((entry) => entry.card), RECORD_CARD);
-  for (const { card } of records) {
-    const palette = MEDAL_CARDS[card.rank] ?? CARD;
-    outputs.set(`${card.file}.svg`, cardSvg(card, width, RECORD_CARD, palette.light));
-    outputs.set(`${card.file}-dark.svg`, cardSvg(card, width, RECORD_CARD, palette.dark));
-  }
   return records.map(({ card, ...entry }) => ({
-    ...entry, badge: linkedCard(card.file, card.title, width, RECORD_CARD.height, entry.url),
+    ...entry, badge: writeCard(outputs, card, width, RECORD_CARD),
   }));
 }
 
-function recordsBlock(lang, records) {
+function recordsBlock(lang, records, trendshiftId) {
   const t = README[lang];
-  const rows = [t.generated, '', t.note, '', t.head, '|---:|---|---|---|'];
+  const note = records[0]?.officialDate ? `${t.featuredNote} ${t.note}` : t.note;
+  const rows = [t.generated, '', note, '', t.head, '|---:|---|---|---|'];
   for (const entry of records) {
-    rows.push(`| **#${entry.rank}** | ${recordDate(entry)} | ${entry.badge} | ${mdCell(boardName(t, entry))} |`);
+    const badge = entry.officialDate ? trendshiftDailyBadge(lang, trendshiftId, 230) : entry.badge;
+    const description = [boardName(t, entry), entry.officialDate && t.officialRecord].filter(Boolean).join(' · ');
+    rows.push(`| **#${entry.rank}** | ${entry.officialDate ?? recordDate(entry)} | ${badge} | ${mdCell(description)} |`);
   }
   rows.push('', t.footer);
   return rows.join('\n');
@@ -419,21 +455,10 @@ async function main() {
   }
 
   const outputs = new Map();
-  const cards = [];
-  if (!data.trendshift?.repositoryId) {
-    const c = trendingCard(pickTrending(data.trending));
-    if (c) cards.push({ ...c, file: 'trending' });
-  }
-  const tc = topicsCard(data.topics);
-  if (tc) cards.push({ ...tc, file: 'topics' });
-  const width = cardWidth(cards, HERO_CARD);
-  for (const c of cards) {
-    c.width = width;
-    const layout = c.layout ?? HERO_CARD;
-    const palette = MEDAL_CARDS[c.rank] ?? CARD;
-    outputs.set(`${ASSETS}/${c.file}.svg`, cardSvg(c, width, layout, palette.light));
-    outputs.set(`${ASSETS}/${c.file}-dark.svg`, cardSvg(c, width, layout, palette.dark));
-  }
+  const trendshiftId = data.trendshift?.repositoryId;
+  const snapshot = trendshiftId ? null : trendingCard(pickTrending(data.trending));
+  const snapshotBadge = snapshot && writeCard(outputs, { ...snapshot, file: `${ASSETS}/trending` },
+    cardWidth([snapshot], HERO_CARD), snapshot.layout ?? HERO_CARD);
   for (const b of BUTTONS) {
     outputs.set(`${ASSETS}/${b.file}.svg`, buttonSvg(b, 'light').svg);
     outputs.set(`${ASSETS}/${b.file}-dark.svg`, buttonSvg(b, 'dark').svg);
@@ -441,9 +466,11 @@ async function main() {
   const records = rankingRecords(data, outputs);
   for (const lang of Object.keys(README)) {
     const file = README[lang].file;
+    const trending = trendshiftId ? trendshiftDailyBadge(lang, trendshiftId, 260) : snapshotBadge;
+    const topics = topicBadges(lang, data.topics, outputs);
     let text = await readFile(path.join(root, file), 'utf8');
-    text = replaceBlock(text, 'rankings:hero', heroBlock(lang, data, cards), file);
-    text = replaceBlock(text, 'rankings:records', recordsBlock(lang, records), file);
+    text = replaceBlock(text, 'rankings:hero', heroBlock(lang, trending, topics), file);
+    text = replaceBlock(text, 'rankings:records', recordsBlock(lang, records, trendshiftId), file);
     outputs.set(file, text);
   }
 

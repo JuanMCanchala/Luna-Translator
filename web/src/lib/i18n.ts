@@ -176,6 +176,8 @@ const messages: Record<string, [string, string]> = {
   // ── Dil / Cihaz ──────────────────────────────────────────────
   '输入语言': ['Input language', 'Eingabesprache'],
   '输出语言': ['Output language', 'Ausgabesprache'],
+  '翻译服务': ['Translation service', 'Übersetzungsdienst'],
+  '选择翻译服务': ['Select translation service', 'Übersetzungsdienst auswählen'],
   '选择设备': ['Select device', 'Gerät auswählen'],
   '输入设备': ['Input device', 'Eingabegerät'],
   '输出设备': ['Output device', 'Ausgabegerät'],

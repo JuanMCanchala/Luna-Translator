@@ -12,6 +12,7 @@ export type PublicProvider = {
   voiceClone: boolean
   reason?: string
   configured?: boolean
+  sourceLanguages?: string[]
 }
 
 export type RealtimeService = 'websocket' | 'livekit' | 'volc-rtc'

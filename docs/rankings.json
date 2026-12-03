@@ -1,7 +1,8 @@
 {
   "repo": "VUILabsAI/Luna-Translator",
   "trendshift": {
-    "repositoryId": null
+    "repositoryId": 379533,
+    "officialDailyTypeScriptDate": "2026-11-29"
   },
   "trendingLanguages": [
     "TypeScript"
@@ -84,7 +85,7 @@
     {
       "topic": "simultaneous-translation",
       "name": {
-        "zh": "同步翻译",
+        "zh": "同声翻译",
         "en": "Simultaneous Translation"
       },
       "rank": 1,

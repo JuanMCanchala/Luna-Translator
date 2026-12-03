@@ -6,22 +6,40 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"github.com/gorilla/websocket"
+	"io"
+	"log"
 	"math"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
 	"simultrans/core"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gorilla/websocket"
 )
 
 var safeID = regexp.MustCompile(`^cs-[a-f0-9]{48}$`)
 var safeKind = regexp.MustCompile(`^(input|output(?:-[a-z]{2})?)$`)
+var asrReconnect = regexp.MustCompile(`正在自动重连\s*[（(]\s*[0-9]+\s*/\s*[0-9]+\s*[)）]`)
 var languages = map[string]bool{"zh": true, "en": true, "ja": true, "ko": true, "de": true, "fr": true, "ru": true, "pt": true, "es": true, "it": true, "ar": true, "id": true, "vi": true, "th": true, "ms": true, "ur": true, "tr": true, "sw": true}
+
+func sourceLanguagesForProvider(provider string) []string {
+	switch provider {
+	case "aliyun":
+		return []string{"zh", "en", "de"}
+	case "demo", "luna":
+		return []string{"zh", "en"}
+	default:
+		return nil
+	}
+}
 
 type startFrame struct {
 	Type, SessionID, Ticket, Provider, SourceLanguage, Voice string
@@ -32,6 +50,20 @@ type packet struct {
 	kind int
 	data []byte
 	err  error
+}
+
+type providerInput struct {
+	audio chan []byte
+	done  chan struct{}
+}
+
+func providerError(err error) core.Event {
+	var networkError *net.OpError
+	if errors.As(err, &networkError) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||
+		websocket.IsCloseError(err, websocket.CloseAbnormalClosure, websocket.CloseGoingAway) {
+		return core.Event{Type: "error", Code: "provider_network_error", Error: "The translation service connection was interrupted. Please try again."}
+	}
+	return core.Event{Type: "error", Code: "provider_error", Error: "The translation service returned an error. Please try again."}
 }
 
 func (a *App) translate(w http.ResponseWriter, r *http.Request) {
@@ -62,7 +94,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid or expired session ticket"})
 		return
 	}
-	if !supportsSourceLanguage(frame.Provider, frame.SourceLanguage) || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
+	if !slices.Contains(sourceLanguagesForProvider(frame.Provider), frame.SourceLanguage) || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid language selection"})
 		return
 	}
@@ -95,22 +127,31 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 	events := make(chan core.Event, 128)
 	done := make(chan struct{})
 	var workers sync.WaitGroup
-	inputs := []chan []byte{}
+	var inputs []providerInput
 	provider := a.providers[frame.Provider]
 	run := func(p core.Provider, language string, asr bool) {
-		ch := make(chan []byte, 64)
-		inputs = append(inputs, ch)
+		input := providerInput{audio: make(chan []byte, 64), done: make(chan struct{})}
+		inputs = append(inputs, input)
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
+			defer close(input.done)
 			local := make(chan core.Event, 64)
 			ended := make(chan error, 1)
 			go func() {
-				ended <- p.Run(ctx, core.SessionConfig{SessionID: frame.SessionID, SourceLanguage: frame.SourceLanguage, TargetLanguage: language, Voice: frame.Voice, VoiceClone: frame.VoiceClone}, ch, local)
+				ended <- p.Run(ctx, core.SessionConfig{SessionID: frame.SessionID, SourceLanguage: frame.SourceLanguage, TargetLanguage: language, Voice: frame.Voice, VoiceClone: frame.VoiceClone}, input.audio, local)
 			}()
-			forward := func(e core.Event) {
-				if asr && !strings.HasPrefix(e.Type, "source_") && e.Type != "error" {
+			forward := func(e core.Event, err error) {
+				if asr && !strings.HasPrefix(e.Type, "source_") && e.Type != "error" && e.Type != "asr_error" {
 					return
+				}
+				if err != nil {
+					log.Printf("community provider %s failed (%T)", p.Name(), err)
+				}
+				if e.Type == "asr_error" || (asr && e.Type == "error") {
+					e = core.Event{Type: "asr_error", Error: asrReconnect.FindString(e.Error)}
+				} else if e.Type == "error" {
+					e = providerError(err)
 				}
 				e.TargetLanguage = language
 				select {
@@ -123,15 +164,15 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 				case <-ctx.Done():
 					return
 				case e := <-local:
-					forward(e)
+					forward(e, nil)
 				case err := <-ended:
 					for {
 						select {
 						case e := <-local:
-							forward(e)
+							forward(e, nil)
 						default:
 							if err != nil && ctx.Err() == nil {
-								forward(core.Event{Type: "error", Error: err.Error()})
+								forward(core.Event{Type: "error"}, err)
 							}
 							return
 						}
@@ -161,7 +202,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		// A translation provider can finish before ASR and audio drain. The Web
 		// client closes on translation_complete; only the aggregate final state
 		// below is authoritative for this composed community stream.
-		if e.Type == "translation_complete" {
+		if e.Type == "translation_complete" || (e.Type == "state" && e.State == "finished") {
 			return true
 		}
 		if e.Type == "audio_config" {
@@ -206,7 +247,10 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		})
 		return archiveError
 	}
-	defer func() { _ = persistAudio() }()
+	defer func() {
+		cancel()
+		_ = persistAudio()
+	}()
 
 	for {
 		select {
@@ -224,10 +268,13 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 				if json.Unmarshal(p.data, &action) != nil {
 					return
 				}
+				if action.Type == "cancel" {
+					return
+				}
 				if action.Type == "stop" && !stopped {
 					stopped = true
-					for _, ch := range inputs {
-						close(ch)
+					for _, input := range inputs {
+						close(input.audio)
 					}
 					finishDeadline = time.After(195 * time.Second)
 				}
@@ -241,9 +288,15 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			buffers["input"].Write(p.data)
-			for _, ch := range inputs {
+			for _, input := range inputs {
 				select {
-				case ch <- p.data:
+				case <-input.done:
+					continue
+				default:
+				}
+				select {
+				case input.audio <- p.data:
+				case <-input.done:
 				case <-ctx.Done():
 					return
 				case <-time.After(5 * time.Second):
@@ -385,17 +438,5 @@ func (demoProvider) Run(ctx context.Context, cfg core.SessionConfig, audio <-cha
 				send(core.Event{Type: "audio_done"})
 			}
 		}
-	}
-}
-
-
-func supportsSourceLanguage(provider, language string) bool {
-	switch provider {
-	case "aliyun":
-		return language == "zh" || language == "en" || language == "de"
-	case "luna", "demo":
-		return language == "zh" || language == "en"
-	default:
-		return false
 	}
 }
