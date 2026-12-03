@@ -24,6 +24,7 @@ import './styles/canary-design.css'
 import './styles/viewport-fit.css'
 import './styles/canary-typography.css'
 import './styles/community.css'
+import './styles/language-control.css'
 void Promise.all([import('@fontsource/poppins/400.css'),import('@fontsource/poppins/500.css'),import('@fontsource/poppins/600.css'),import('@fontsource-variable/noto-sans-sc/wght.css'),import('@fontsource-variable/noto-serif-sc/wght.css')])
 function App() {
   const { config, loadFailed } = usePublicConfig()
