@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import LanguageControl from './components/LanguageControl'
 import { createRoot } from 'react-dom/client'
 import ShellProviders from '@simultrans/ui-shared/src/shell/ShellProviders'
 import { usePublicConfig } from '@simultrans/ui-shared/src/lib/config'
@@ -39,6 +40,7 @@ function App() {
 
   return <div className="community-app">
     <div className="community-banner">
+      <LanguageControl />
       Luna 同传社区版 · {mode.demo ? '模拟体验：固定示例字幕与提示音，不识别或翻译实际语音' : '模型由此部署配置的外部服务提供'}
       {!mode.demo && !mode.sourceAsrConfigured && ' · 未配置独立 ASR 时，Luna 原文字幕不可用'}
     </div>
