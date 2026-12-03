@@ -64,7 +64,7 @@ const BUTTON = {
 };
 const README = {
   zh: {
-    file: 'README.md',
+    file: 'README.zh-CN.md',
     recordsAnchor: '#榜单记录',
     trendshiftDailyBadgeTitle: 'Trendshift 官方成就 · TypeScript 日榜',
     topicRankingTitle: 'GitHub 主题榜 · 按 Star 排序',
@@ -80,7 +80,7 @@ const README = {
     generated: '<!-- 由 scripts/readme-badges.mjs 生成，请修改 docs/rankings.json 后重新运行 -->',
   },
   en: {
-    file: 'README.en.md',
+    file: 'README.md',
     recordsAnchor: '#rankings',
     trendshiftDailyBadgeTitle: 'Official Trendshift achievement · TypeScript daily',
     topicRankingTitle: 'GitHub Topics · Ranked by stars',

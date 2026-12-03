@@ -1,6 +1,6 @@
 # Luna Translator for iOS
 
-[中文](README.md) · [Repository home](../README.en.md)
+[中文](README.md) · [Repository home](../README.md)
 
 A SwiftUI and native audio client for a self-hosted Luna Translator workspace. The first source release covers workspace sign-in, language selection, microphone capture, live captions, and playback for Quick Interpreting. It uses the Luna iOS 1.0.11 (128) palette and Quick Interpreting layout, with PCM conversion adapted from the product client.
 

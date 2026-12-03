@@ -1,6 +1,6 @@
 # Luna Translator iOS 社区版
 
-[English](README.en.md) · [仓库首页](../README.md)
+[English](README.en.md) · [仓库首页](../README.zh-CN.md)
 
 使用 SwiftUI 和原生音频连接自托管的 Luna Translator 工作区。首批公开「快速同传」所需的工作区登录、语言选择、麦克风采集、实时字幕与译音播放。界面采用 Luna iOS 1.0.11（128）的品牌色和快速同传布局，音频采集沿用产品 iOS 客户端的 PCM 转换逻辑。
 
