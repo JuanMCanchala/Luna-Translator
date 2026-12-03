@@ -108,6 +108,41 @@
       companySite: "Company website",
       globalSite: "Global website",
       githubRepo: "GitHub repository"
+    },
+    de: {
+      name: "Deutsch",
+      brandName: "Luna Translator",
+      brandShort: "Luna",
+      title: "Luna Translator",
+      description: "Das Echtzeit-Dolmetschmodell und Produkt von VUI Labs: geringe Latenz, Fachglossare, Echtzeit-Stimmenklonen sowie Chinesisch- oder Englisch-Eingabe mit Ausgabe in 18 Sprachen.",
+      languageLabel: "Sprache der Benutzeroberfläche",
+      platformLabel: "Plattform auswählen",
+      featuresLabel: "Produktmerkmale",
+      footerLabel: "Footer-Links",
+      tryNow: "Jetzt ausprobieren",
+      heroLead: "Eine Stimme, ",
+      heroAccent: "alle Sprachen",
+      ledeLine1: "Echtzeit-Dolmetschmodelle und -produkte von VUI Labs für Meetings und Unterricht, Vorträge und Livestreams, persönliche Gespräche und Telefonate, ",
+      ledeLine2: "damit Menschen mit unterschiedlichen Sprachen gleichzeitig sprechen, zuhören und sich austauschen können.",
+      openWeb: "Web-App öffnen",
+      downloadIos: "Für iOS laden",
+      android: "Für Android laden",
+      apkPackage: "APK herunterladen",
+      apkUnavailable: "Demnächst verfügbar",
+      enterpriseApi: "Enterprise-API-Zugang",
+      realtimeTitle: "Geringe Latenz, flüssige Gespräche",
+      realtimeBody: "In den RealSI-Tests für Chinesisch und Englisch erscheint der erste übersetzte Text nach nur 1,2 Sekunden.",
+      terminologyTitle: "Sprache und Fachwissen",
+      terminologyBody: "Hochwertige Übersetzungen zwischen Chinesisch und Englisch mit Fachglossaren und angepasster Terminologie.",
+      voiceTitle: "Deine Stimme, in jeder Sprache",
+      voiceBody: "Mit Zustimmung der sprechenden Person bewahrt Echtzeit-Stimmenklonen deren stimmlichen Charakter in der Übersetzung.",
+      languagesTitle: "Ein Gespräch, viele Zielgruppen",
+      languagesBody: "Eingabe auf Chinesisch oder Englisch, Ausgabe in 18 Sprachen. Weitere Eingabesprachen folgen.",
+      terms: "Nutzungsbedingungen",
+      privacy: "Datenschutzerklärung",
+      companySite: "Unternehmenswebsite",
+      globalSite: "Internationale Website",
+      githubRepo: "GitHub-Repository"
     }
   };
   var storageKey = "luna.welcome.language";
@@ -120,7 +155,8 @@
       if (/(?:^|-)hans(?:-|$)/.test(tag)) return "zh-CN";
       return /(?:^|-)(?:tw|hk|mo)(?:-|$)/.test(tag) ? "zh-TW" : "zh-CN";
     }
-    return /^en(?:-|$)/.test(tag) ? "en" : null;
+    if (/^en(?:-|$)/.test(tag)) return "en";
+    return /^de(?:-|$)/.test(tag) ? "de" : null;
   }
 
   function initialLocale() {
