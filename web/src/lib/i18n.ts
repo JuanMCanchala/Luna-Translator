@@ -122,11 +122,20 @@ export function setAppLanguage(language: AppLanguage) {
 
 function translateValue(value: string, language: AppLanguage): string {
   const source = reverse.get(value) ?? value;
-  const entry = messages[source];
-  if (!entry) return value;
-  return language === 'en' ? entry[0] : language === 'de' ? entry[1] : source;
+  const exact = messages[source];
+  if (exact) return language === 'en' ? exact[0] : language === 'de' ? exact[1] : source;
+  if (language === 'zh-CN') {
+    let restored = value;
+    for (const [translated, original] of reverse) restored = restored.replaceAll(translated, original);
+    return restored;
+  }
+  let result = value;
+  for (const [key, translations] of Object.entries(messages).sort((a, b) => b[0].length - a[0].length)) {
+    const translated = language === 'en' ? translations[0] : translations[1];
+    result = result.replaceAll(key, translated);
+  }
+  return result;
 }
-
 function translateDocument(language: AppLanguage) {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
