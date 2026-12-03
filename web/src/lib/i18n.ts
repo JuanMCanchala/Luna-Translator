@@ -2,6 +2,9 @@ export type AppLanguage = 'zh-CN' | 'en' | 'de';
 
 const messages: Record<string, [string, string]> = {
   'Luna 同传': ['Luna Translator', 'Luna Translator'],
+  '模拟体验：固定示例字幕与提示音，不识别或翻译实际语音': ['Demo mode: fixed sample captions and tones; live speech is not recognized or translated', 'Demomodus: feste Beispieluntertitel und Signaltöne; gesprochene Sprache wird nicht erkannt oder übersetzt'],
+  '模型由此部署配置的外部服务提供': ['Models are provided by external services configured in this deployment', 'Modelle werden von externen Diensten bereitgestellt, die für diese Installation konfiguriert sind'],
+  '未配置独立 ASR 时，Luna 原文字幕不可用': ['Luna source captions are unavailable without a separately configured ASR service', 'Luna-Originaluntertitel sind ohne separat konfigurierten ASR-Dienst nicht verfügbar'],
   '社区版': ['Community Edition', 'Community-Edition'],
   '社区版设置': ['Community settings', 'Community-Einstellungen'],
   '登录您自己部署的社区版工作区': ['Sign in to your self-hosted workspace', 'Melde dich bei deinem selbst gehosteten Arbeitsbereich an'],
