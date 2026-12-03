@@ -1,27 +1,17 @@
-import { useEffect, useState } from 'react'
-import {
-  getAppLanguage,
-  setAppLanguage,
-  observeAppLanguage,
-} from '../lib/i18n'
+import { isAppLanguage } from '../lib/i18n'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 
 export default function LanguageControl() {
-  const [language, setLanguage] = useState(getAppLanguage())
-
-  useEffect(() => {
-    document.documentElement.lang = language
-    return observeAppLanguage(language)
-  }, [language])
+  const { language, setLanguage, translate } = useAppLanguage()
 
   return (
     <select
       value={language}
       onChange={(event) => {
         const nextLanguage = event.target.value
-        setLanguage(nextLanguage)
-        setAppLanguage(nextLanguage)
+        if (isAppLanguage(nextLanguage)) setLanguage(nextLanguage)
       }}
-      aria-label="Language"
+      aria-label={translate('语言')}
     >
       <option value="zh-CN">简体中文</option>
       <option value="en">English</option>

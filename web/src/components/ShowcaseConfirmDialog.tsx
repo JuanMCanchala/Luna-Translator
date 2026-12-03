@@ -2,6 +2,7 @@
 // （showcase-confirm-dialog，见 styles/showcase-multilingual.css）。手机浏览器的
 // 环境提示 / 连接麦克风 / 内测提示，以及桌面的回声消除引导都基于它渲染。
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 
 export type ShowcaseConfirmDialogAction = {
   label: string
@@ -28,6 +29,7 @@ export function ShowcaseConfirmDialog({
   /** Esc 关闭时的回调；不传则 Esc 无效，只能点按钮。 */
   onDismiss?: () => void
 }) {
+  const { translate } = useAppLanguage()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const focusRef = useRef<HTMLButtonElement>(null)
   const focusIndex = Math.max(0, actions.findIndex((action) => action.primary))
@@ -54,7 +56,7 @@ export function ShowcaseConfirmDialog({
       onPointerDown={(event) => event.stopPropagation()}
     >
       <div className="showcase-confirm-dialog__content">
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId}>{translate(title)}</h2>
         {children}
         <div className="showcase-confirm-dialog__actions">
           {actions.map((action, index) => (
@@ -64,7 +66,7 @@ export function ShowcaseConfirmDialog({
               type="button"
               className={action.primary ? 'is-primary' : ''}
               onClick={action.onClick}
-            >{action.label}</button>
+            >{translate(action.label)}</button>
           ))}
         </div>
       </div>

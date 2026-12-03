@@ -14,6 +14,7 @@ import { sessionExitLabel } from '../lib/sessionRecovery'
 import { FinishedSessionView } from '../components/FinishedSessionView'
 import { finishedSessionDataFromRecord } from '../lib/finishedSessionData'
 import { historyShortTitle } from '../lib/historyTitle'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 import {
   ACTIVE_MEETING_TAB_GRACE_MS,
   activeConsumerHistoryShare,
@@ -128,6 +129,7 @@ function restoreConsumerHistoryScroll() {
 // 列表页与详情加载态共用 9:16 页框（Figma 971:7559 顶栏：chevron + 「返回」）。
 // 详情就绪后改由 FinishedSessionView 自带页框渲染，不经过这里。
 function ConsumerHistoryFrame({ children, detailId }: { children: ReactNode; detailId?: string }) {
+  const { translate } = useAppLanguage()
   const detail = Boolean(detailId)
   return (
     <ConsumerPageFrame
@@ -136,7 +138,7 @@ function ConsumerHistoryFrame({ children, detailId }: { children: ReactNode; det
       backHref={detailId ? `/history${consumerHistoryReturnHash(detailId)}` : undefined}
       onBack={returnFromConsumerHistory}
     >
-      <h1 id="consumer-history-title" className="consumer-history-title">{detail ? '同传记录' : '历史记录'}</h1>
+      <h1 id="consumer-history-title" className="consumer-history-title">{translate(detail ? '同传记录' : '历史记录')}</h1>
       {children}
     </ConsumerPageFrame>
   )
@@ -283,6 +285,7 @@ export function consumerHistorySettingsRows(record: ConsumerHistoryRecord): Arra
 }
 
 export function ConsumerHistorySettings({ record }: { record: ConsumerHistoryRecord }) {
+  const { translate } = useAppLanguage()
   const [copyNotice, setCopyNotice] = useState('')
   const simplified = useCanaryMobileDesign()
   const rows = simplified ? consumerSessionSummaryRows(record.settings as unknown as Record<string, unknown> | undefined, historySceneLabel(record), code => historyLanguageName(code, true)) : consumerHistorySettingsRows(record)
@@ -300,7 +303,7 @@ export function ConsumerHistorySettings({ record }: { record: ConsumerHistoryRec
 
   return (
     <details className="consumer-history-settings">
-      <summary>会话设置</summary>
+      <summary>{translate('会话设置')}</summary>
       {rows.length > 0 && (
         <table className="consumer-history-settings-table">
           <tbody>
@@ -317,7 +320,7 @@ export function ConsumerHistorySettings({ record }: { record: ConsumerHistoryRec
         <p className="consumer-history-trace">
           <span>trace ID</span>
           <code>{traceId}</code>
-          <button type="button" aria-label="复制 trace ID" onClick={() => { void copyTraceId() }}>复制</button>
+          <button type="button" aria-label={`${translate('复制')} trace ID`} onClick={() => { void copyTraceId() }}>{translate('复制')}</button>
           {copyNotice && <small role="status">{copyNotice}</small>}
         </p>
       )}
@@ -485,6 +488,7 @@ export function ConsumerHistoryOngoingCard({ ongoing, chineseNames }: { ongoing:
 }
 
 function ConsumerHistoryListPage() {
+  const { translate } = useAppLanguage()
   const chineseNames = canaryDesignEnabled()
   // replay：打开页面或点「重新加载」时，同时补存本机记录。其他标签页的会议开始 / 结束 / 记录存好时只重拉
   // 列表：那边的终稿这时多半还在发，同时补存本机那份只会重复发同一条。
@@ -561,8 +565,8 @@ function ConsumerHistoryListPage() {
         {/* 列表还没出来（或读失败）也先给回到会议的入口。 */}
         {ongoingCard && <div className="consumer-history-sections">{ongoingCard}</div>}
         <div className={`consumer-history-state${state.status === 'error' ? ' is-error' : ''}`} role={state.status === 'error' ? 'alert' : 'status'}>
-          <p>{state.status === 'loading' ? '正在加载历史记录…' : state.message}</p>
-          {state.status === 'error' && <button type="button" className="consumer-history-retry" onClick={() => setLoad((value) => ({ attempt: value.attempt + 1, replay: true }))}>重新加载</button>}
+          <p>{state.status === 'loading' ? translate('正在加载历史记录…') : state.message}</p>
+          {state.status === 'error' && <button type="button" className="consumer-history-retry" onClick={() => setLoad((value) => ({ attempt: value.attempt + 1, replay: true }))}>{translate('重新加载')}</button>}
         </div>
       </ConsumerHistoryFrame>
     )
@@ -582,11 +586,12 @@ function ConsumerHistoryListPage() {
  * 旧上限 28 时存下的老标题显示前 13 个字加「…」（lib/historyTitle）。
  */
 export function ConsumerHistoryListView({ records, ongoing, chineseNames, clampTitles = canaryDesignEnabled() }: { records: ConsumerHistorySummary[]; ongoing: ActiveMeetingLookup | null; chineseNames: boolean; clampTitles?: boolean }) {
+  const { translate } = useAppLanguage()
   const listed = consumerHistoryVisibleRecords(records, ongoing)
   const { today, earlier } = splitConsumerHistoryByDate(listed)
   // 卡片（Figma Frame 2147226380）：行1 时间 + 时长，行2 模式图标/文案 + 目标语言母语名（Canary 为中文名）。
   const historyList = (records: ConsumerHistorySummary[], label: string) => (
-    <ol className="consumer-history-entries" aria-label={label}>
+    <ol className="consumer-history-entries" aria-label={translate(label)}>
       {records.map((record) => {
         const targets = summaryTargetLanguages(record)
         return (
@@ -616,21 +621,21 @@ export function ConsumerHistoryListView({ records, ongoing, chineseNames, clampT
     <>
       {listed.length === 0 && !ongoing ? (
         <div className="consumer-history-blank">
-          <p className="consumer-history-blank-title">{CONSUMER_HISTORY_EMPTY_TITLE}</p>
-          <p className="consumer-history-blank-hint">{CONSUMER_HISTORY_EMPTY_HINT}</p>
+          <p className="consumer-history-blank-title">{translate(CONSUMER_HISTORY_EMPTY_TITLE)}</p>
+          <p className="consumer-history-blank-hint">{translate(CONSUMER_HISTORY_EMPTY_HINT)}</p>
         </div>
       ) : (
         <div className="consumer-history-sections">
           {ongoing && <ConsumerHistoryOngoingCard ongoing={ongoing} chineseNames={chineseNames} />}
           {today.length > 0 && (
             <section className="consumer-history-section" aria-labelledby="consumer-history-today-title">
-              <h2 id="consumer-history-today-title" className="consumer-history-section-title">今天</h2>
+              <h2 id="consumer-history-today-title" className="consumer-history-section-title">{translate('今天')}</h2>
               {historyList(today, '今天')}
             </section>
           )}
           {earlier.length > 0 && (
             <section className="consumer-history-section" aria-labelledby="consumer-history-all-title">
-              <h2 id="consumer-history-all-title" className="consumer-history-section-title">更早记录</h2>
+              <h2 id="consumer-history-all-title" className="consumer-history-section-title">{translate('更早记录')}</h2>
               {historyList(earlier, '更早记录')}
             </section>
           )}
@@ -641,6 +646,7 @@ export function ConsumerHistoryListView({ records, ongoing, chineseNames, clampT
 }
 
 function ConsumerHistoryDetailPage({ id }: { id: string }) {
+  const { translate } = useAppLanguage()
   const [attempt, setAttempt] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
   const [refreshError, setRefreshError] = useState('')
@@ -669,8 +675,8 @@ function ConsumerHistoryDetailPage({ id }: { id: string }) {
     return (
       <ConsumerHistoryFrame detailId={id}>
         <div className={`consumer-history-state${state.status === 'error' ? ' is-error' : ''}`} role={state.status === 'error' ? 'alert' : 'status'}>
-          <p>{state.status === 'loading' ? '正在加载同传记录…' : state.message}</p>
-          {state.status === 'error' && <button type="button" className="consumer-history-retry" onClick={() => setAttempt((value) => value + 1)}>重新加载</button>}
+          <p>{state.status === 'loading' ? translate('正在加载同传记录…') : state.message}</p>
+          {state.status === 'error' && <button type="button" className="consumer-history-retry" onClick={() => setAttempt((value) => value + 1)}>{translate('重新加载')}</button>}
         </div>
       </ConsumerHistoryFrame>
     )

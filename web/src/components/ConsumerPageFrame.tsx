@@ -4,6 +4,7 @@
 // 返回控件：给 backHref 渲染 <a>，给 onBack 渲染 <button>（历史页的 Playwright
 // 用 getByRole('button', { name: '返回' }) 找它）。
 import type { ReactNode } from 'react'
+import LocalizedText from './LocalizedText'
 
 type ConsumerPageFrameProps = {
   children: ReactNode
@@ -23,7 +24,7 @@ export default function ConsumerPageFrame({ children, backHref, onBack, labelled
   const backContent = (
     <>
       <img src="/showcase/chevron-left.svg" alt="" aria-hidden="true" />
-      返回
+      <LocalizedText source="返回" />
     </>
   )
   return (

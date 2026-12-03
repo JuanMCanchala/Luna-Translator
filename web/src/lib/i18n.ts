@@ -9,6 +9,11 @@ const messages: Record<string, [string, string]> = {
   '设置': ['Settings', 'Einstellungen'],
   '语言': ['Language', 'Sprache'],
   '加载中…': ['Loading…', 'Wird geladen…'],
+  '正在加载工作区…': ['Loading workspace…', 'Arbeitsbereich wird geladen…'],
+  '后端连接失败，请检查容器健康状态': ['Could not connect to the backend. Check the container health.', 'Verbindung zum Backend fehlgeschlagen. Bitte Containerstatus prüfen.'],
+  '此功能不在社区首版范围': ['This feature is not included in the community edition yet.', 'Diese Funktion ist in der Community-Edition noch nicht enthalten.'],
+  '返回同传': ['Back to interpreting', 'Zurück zum Dolmetschen'],
+  '查看自动生成的密码。': ['to view the automatically generated password.', 'um das automatisch generierte Passwort anzuzeigen.'],
   '生成中…': ['Generating…', 'Wird erstellt…'],
   '保存中…': ['Saving…', 'Wird gespeichert…'],
   '正在保存…': ['Saving…', 'Wird gespeichert…'],
@@ -23,6 +28,14 @@ const messages: Record<string, [string, string]> = {
   '继续': ['Resume', 'Fortsetzen'],
   '暂停': ['Pause', 'Pausieren'],
   '关闭': ['Off', 'Aus'],
+  '关闭窗口': ['Close', 'Schließen'],
+  '暂不授权': ['Not now', 'Vorerst nicht'],
+  '同意并继续': ['Agree and continue', 'Zustimmen und fortfahren'],
+  '重试撤销': ['Retry revocation', 'Widerruf erneut versuchen'],
+  '撤销授权': ['Revoke consent', 'Einwilligung widerrufen'],
+  '前往授权': ['Review consent', 'Einwilligung erteilen'],
+  '开始实时分享？': ['Start live sharing?', 'Live-Freigabe starten?'],
+  '开始分享': ['Start sharing', 'Freigabe starten'],
   '自定义': ['Custom', 'Benutzerdefiniert'],
   '复制': ['Copy', 'Kopieren'],
   '已复制': ['Copied', 'Kopiert'],
@@ -33,6 +46,64 @@ const messages: Record<string, [string, string]> = {
   '分钟': ['min', 'Min.'],
   '秒': ['s', 'Sek.'],
   '小时': ['h', 'Std.'],
+  '今日剩余': ['Remaining today: ', 'Heute verbleibend: '],
+  '生成失败': ['Generation failed', 'Erstellung fehlgeschlagen'],
+  '返回快速开始': ['Back to quick start', 'Zurück zum Schnellstart'],
+  '同传模式': ['Interpreting mode', 'Dolmetschmodus'],
+  '社区版暂未提供多人会议': ['Multi-person meetings are not available in the community edition yet.', 'Mehrpersonenbesprechungen sind in der Community-Edition noch nicht verfügbar.'],
+  '会议': ['Meeting', 'Besprechung'],
+  '对话': ['Conversation', 'Gespräch'],
+  '面对面，选择两种语言': ['Face to face: choose two languages', 'Gegenüber: zwei Sprachen auswählen'],
+  '上方语言': ['Top language', 'Obere Sprache'],
+  '下方语言': ['Bottom language', 'Untere Sprache'],
+  '交换上下语言': ['Swap top and bottom languages', 'Obere und untere Sprache tauschen'],
+  '共用一支麦克风，轮流说话；录音前可更换语言。': ['Share one microphone and take turns speaking. You can change languages before recording.', 'Ein Mikrofon gemeinsam nutzen und abwechselnd sprechen. Die Sprachen können vor der Aufnahme geändert werden.'],
+  '双语对话字幕': ['Bilingual conversation captions', 'Zweisprachige Gesprächsuntertitel'],
+  '当前发言方': ['Current speaker', 'Aktuelle sprechende Person'],
+  '点击切换发言': ['Click to switch speaker', 'Zum Wechseln der sprechenden Person klicken'],
+  '当前语言提示': ['Current language prompt', 'Aktueller Sprachhinweis'],
+  '点击选择语言提示': ['Click to select a language prompt', 'Zum Auswählen eines Sprachhinweises klicken'],
+  '开始说话，字幕会显示在这里。': ['Start speaking; captions will appear here.', 'Sprich los; die Untertitel erscheinen hier.'],
+  '等待': ['Waiting for ', 'Warte auf '],
+  '译文…': [' translation…', ' Übersetzung…'],
+  '转向': ['Rotate', 'Drehen'],
+  '登录': ['Sign in', 'Anmelden'],
+  '我的资料，打开通用设置': ['My profile; open general settings', 'Mein Profil; allgemeine Einstellungen öffnen'],
+  '剩余时间暂不可用': ['Remaining time is unavailable', 'Verbleibende Zeit nicht verfügbar'],
+  '单麦同传': ['Single-microphone interpreting', 'Dolmetschen mit einem Mikrofon'],
+  '单麦多语': ['Single-microphone multilingual', 'Mehrsprachig mit einem Mikrofon'],
+  '双麦多语': ['Dual-microphone multilingual', 'Mehrsprachig mit zwei Mikrofonen'],
+  '更多设置': ['More settings', 'Weitere Einstellungen'],
+  '关闭更多设置': ['Close more settings', 'Weitere Einstellungen schließen'],
+  '正在生成…': ['Generating…', 'Wird erstellt…'],
+  '查看分享记录': ['View share history', 'Freigabeverlauf anzeigen'],
+  '分享实时同传': ['Share live interpreting', 'Live-Dolmetschen teilen'],
+  '声音分享': ['Voice sharing', 'Sprachfreigabe'],
+  '邀请听众': ['Invite listeners', 'Zuhörer einladen'],
+  '点击按钮开始同传': ['Click the button to start interpreting', 'Klicke auf die Schaltfläche, um das Dolmetschen zu starten'],
+  '欢迎体验': ['Welcome to ', 'Willkommen beim '],
+  '同声传译': ['real-time interpreting', 'Simultandolmetschen'],
+  '关闭提示': ['Dismiss notice', 'Hinweis schließen'],
+  '原译显示': ['Source/translation display', 'Anzeige von Original/Übersetzung'],
+  '选择原译显示': ['Select source/translation display', 'Anzeige von Original/Übersetzung auswählen'],
+  '设备模式': ['Device mode', 'Gerätemodus'],
+  '选择设备模式': ['Select device mode', 'Gerätemodus auswählen'],
+  '使用场景': ['Use case', 'Anwendungsfall'],
+  '选择使用场景': ['Select use case', 'Anwendungsfall auswählen'],
+  '高级设置': ['Advanced settings', 'Erweiterte Einstellungen'],
+  '热词模式': ['Hotword mode', 'Schlüsselwortmodus'],
+  '选择热词模式': ['Select hotword mode', 'Schlüsselwortmodus auswählen'],
+  '无热词': ['No hotwords', 'Keine Schlüsselwörter'],
+  '默认配置': ['Default configuration', 'Standardkonfiguration'],
+  'ASR 热词': ['ASR hotwords', 'ASR-Schlüsselwörter'],
+  '填写热词或识别上下文；留空不使用热词': ['Enter hotwords or recognition context; leave blank to disable hotwords', 'Schlüsselwörter oder Erkennungskontext eingeben; leer lassen, um Schlüsselwörter zu deaktivieren'],
+  '翻译 Prompt': ['Translation prompt', 'Übersetzungsprompt'],
+  '自动替换为各路目标语言；留空仅使用基础翻译指令。最多 2000 字符 / 512 tokens。双麦模式下甲乙共用。': ['is replaced with each target language automatically. Leave blank to use only the base translation instruction. Up to 2,000 characters / 512 tokens. Shared by both speakers in dual-microphone mode.', 'wird automatisch durch die jeweilige Zielsprache ersetzt. Leer lassen, um nur die grundlegende Übersetzungsanweisung zu verwenden. Bis zu 2.000 Zeichen / 512 Tokens. Im Zweimikrofonmodus gemeinsam für beide Personen.'],
+  '恢复默认配置': ['Restore defaults', 'Standardeinstellungen wiederherstellen'],
+  'Luna-LT-Flash 同传设置': ['Luna-LT-Flash interpreting settings', 'Luna-LT-Flash-Dolmetscheinstellungen'],
+  'DeepFilterNet3 降噪': ['DeepFilterNet3 noise reduction', 'DeepFilterNet3-Rauschunterdrückung'],
+  '所有语言共享降噪后的输入': ['Noise-reduced input is shared across all languages', 'Das rauschunterdrückte Eingangssignal wird für alle Sprachen verwendet'],
+  '高亮仅显示阅读文本': ['Highlight only the text being read', 'Nur den gelesenen Text hervorheben'],
 
   // ── Giriş / Çalışma alanı ─────────────────────────────────────
   '登录您自己部署的社区版工作区': ['Sign in to your self-hosted workspace', 'Melde dich bei deinem selbst gehosteten Arbeitsbereich an'],
@@ -65,6 +136,15 @@ const messages: Record<string, [string, string]> = {
   // ── Geçmiş / Paylaşım ────────────────────────────────────────
   '历史记录': ['History', 'Verlauf'],
   '历史记录（登录后查看）': ['History (sign in to view)', 'Verlauf (nach der Anmeldung verfügbar)'],
+  '同传记录': ['Interpreting session', 'Dolmetschsitzung'],
+  '会话设置': ['Session settings', 'Sitzungseinstellungen'],
+  '还没有会话记录': ['No sessions yet', 'Noch keine Sitzungen'],
+  '回到主界面开始一次同传。': ['Return to the home screen to start interpreting.', 'Kehre zur Startseite zurück, um mit dem Dolmetschen zu beginnen.'],
+  '今天': ['Today', 'Heute'],
+  '更早记录': ['Earlier sessions', 'Frühere Sitzungen'],
+  '重新加载': ['Reload', 'Neu laden'],
+  '正在加载历史记录…': ['Loading history…', 'Verlauf wird geladen…'],
+  '正在加载同传记录…': ['Loading interpreting session…', 'Dolmetschsitzung wird geladen…'],
   '查看历史记录': ['View history', 'Verlauf anzeigen'],
   '无法生成分享链接。': ['Unable to create a share link.', 'Freigabelink kann nicht erstellt werden.'],
   '记录还在保存中，请稍等几秒钟再试': ['The record is still being saved. Wait a few seconds and try again.', 'Der Eintrag wird noch gespeichert. Bitte warte einige Sekunden und versuche es erneut.'],
@@ -78,7 +158,6 @@ const messages: Record<string, [string, string]> = {
   '快速开始模式设置': ['Quick start settings', 'Schnellstart-Einstellungen'],
   '对话模式设置': ['Conversation settings', 'Gesprächseinstellungen'],
   '同传控制': ['Interpreting controls', 'Dolmetschsteuerung'],
-  '更多设置': ['More settings', 'Weitere Einstellungen'],
   '模式设置': ['Mode settings', 'Moduseinstellungen'],
   '正在结束同传…': ['Ending interpreting session…', 'Dolmetschsitzung wird beendet…'],
   '结束并返回': ['End and return', 'Beenden und zurück'],
@@ -172,19 +251,6 @@ const messages: Record<string, [string, string]> = {
   '甲=左/TX1 · 乙=右/TX2': ['A = left/TX1 · B = right/TX2', 'A = links/TX1 · B = rechts/TX2'],
 };
 
-// ── Ters harita (İng/Alm → Çince kaynak) ─────────────────────────
-const reverse = new Map<string, string>();
-for (const [source, translations] of Object.entries(messages)) {
-  reverse.set(translations[0], source);
-  reverse.set(translations[1], source);
-}
-
-// Uzun anahtarlar önce denenmeli (kısa anahtarın uzun anahtarı bozmasını önler)
-const keysByLength = Object.keys(messages).sort((a, b) => b.length - a.length);
-
-// Ters harita da uzunluk sıralı (kısmi normalizasyon için)
-const reverseEntries = Array.from(reverse.entries()).sort((a, b) => b[0].length - a[0].length);
-
 export function getAppLanguage(): AppLanguage {
   try {
     const saved = localStorage.getItem('luna-app-language');
@@ -194,88 +260,20 @@ export function getAppLanguage(): AppLanguage {
     if (saved?.startsWith('en')) return 'en';
     if (saved?.startsWith('de')) return 'de';
   } catch { /* Storage may be unavailable in private browsing. */ }
-  const browser = navigator.language.toLowerCase();
+  const browser = typeof navigator === 'undefined' ? '' : navigator.language.toLowerCase();
   return browser.startsWith('de') ? 'de' : browser.startsWith('en') ? 'en' : 'zh-CN';
 }
 
 export function setAppLanguage(language: AppLanguage) {
   try { localStorage.setItem('luna-app-language', language); } catch { /* Ignore unavailable storage. */ }
-  document.documentElement.lang = language;
-  translateDocument(language);
 }
 
-function translateValue(value: string, language: AppLanguage): string {
-  // 1) Tam eşleşme kontrolü
-  const source = reverse.get(value) ?? value;
-  const exact = messages[source];
-  if (exact) return language === 'en' ? exact[0] : language === 'de' ? exact[1] : source;
-
-  // 2) Hedef dil Çince → bilinen çevirileri kaynağa geri çevir
-  if (language === 'zh-CN') {
-    let restored = value;
-    for (const [translated, original] of reverseEntries) {
-      restored = restored.replaceAll(translated, original);
-    }
-    return restored;
-  }
-
-  // 3) Hedef dil en/de → önce kısmi olarak kaynağa normalize et, sonra hedefe çevir
-  let normalized = value;
-  for (const [translated, original] of reverseEntries) {
-    normalized = normalized.replaceAll(translated, original);
-  }
-  let result = normalized;
-  for (const key of keysByLength) {
-    const translated = language === 'en' ? messages[key][0] : messages[key][1];
-    result = result.replaceAll(key, translated);
-  }
-  return result;
+export function isAppLanguage(value: string): value is AppLanguage {
+  return value === 'zh-CN' || value === 'en' || value === 'de';
 }
 
-function translateDocument(language: AppLanguage) {
-  if (typeof document === 'undefined') return;
-
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-  for (const node of nodes) {
-    const original = node.nodeValue ?? '';
-    const trimmed = original.trim();
-    if (!trimmed) continue;
-    const translated = translateValue(trimmed, language);
-    if (translated !== trimmed) node.nodeValue = original.replace(trimmed, translated);
-  }
-
-  const attributes = ['aria-label', 'title', 'placeholder'];
-  document.querySelectorAll<HTMLElement>('*').forEach(element => {
-    for (const attribute of attributes) {
-      const value = element.getAttribute(attribute);
-      if (!value) continue;
-      const translated = translateValue(value, language);
-      if (translated !== value) element.setAttribute(attribute, translated);
-    }
-  });
-}
-
-export function observeAppLanguage(language: AppLanguage): () => void {
-  translateDocument(language);
-  let scheduled = false;
-  const observer = new MutationObserver(() => {
-    if (scheduled) return;
-    scheduled = true;
-    // Bir sonraki mikro-göreve ertele: translateDocument'un kendi DOM yazımları
-    // aynı görev içinde tekrar döngüye girmez.
-    queueMicrotask(() => {
-      scheduled = false;
-      translateDocument(language);
-    });
-  });
-  observer.observe(document.body, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributes: true,
-    attributeFilter: ['aria-label', 'title', 'placeholder'],
-  });
-  return () => observer.disconnect();
+export function translateUiLabel(source: string, language: AppLanguage): string {
+  const translations = messages[source];
+  if (!translations) return source;
+  return language === 'en' ? translations[0] : language === 'de' ? translations[1] : source;
 }
