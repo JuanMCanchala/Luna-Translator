@@ -3,7 +3,7 @@ import { getAppLanguage, observeAppLanguage, setAppLanguage, type AppLanguage } 
 
 export default function LanguageControl() {
   const [language, setLanguage] = useState<AppLanguage>(getAppLanguage)
-  useEffect(() => observeAppLanguage(language), [language])
+  useEffect(() => {\n    document.documentElement.lang = language\n    return observeAppLanguage(language)\n  }, [language])
   function change(next: AppLanguage) {
     setLanguage(next)
     setAppLanguage(next)
