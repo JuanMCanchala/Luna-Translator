@@ -39,6 +39,7 @@
 		912270C52DD84191EF021391 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		963D8A6EBD36A6D8CEF7BE47 /* WorkspaceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkspaceTests.swift; sourceTree = "<group>"; };
 		9BDD11D94B3893748FD25B32 /* LunaCommunityUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LunaCommunityUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2A4C8E7B19F4A62A0C3D501 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		AEE5863E95E92E9B3157F051 /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		ED62C605A594671D3F4B111E /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -175,6 +176,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				de,
 				"zh-Hans",
 				Base,
 			);
@@ -247,6 +249,7 @@
 			children = (
 				246CDD818D230A9531AFC130 /* en */,
 				AEE5863E95E92E9B3157F051 /* zh-Hans */,
+				D2A4C8E7B19F4A62A0C3D501 /* de */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
