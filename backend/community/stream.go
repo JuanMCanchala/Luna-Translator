@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"simultrans/core"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -28,6 +29,17 @@ var safeID = regexp.MustCompile(`^cs-[a-f0-9]{48}$`)
 var safeKind = regexp.MustCompile(`^(input|output(?:-[a-z]{2})?)$`)
 var asrReconnect = regexp.MustCompile(`正在自动重连\s*[（(]\s*[0-9]+\s*/\s*[0-9]+\s*[)）]`)
 var languages = map[string]bool{"zh": true, "en": true, "ja": true, "ko": true, "de": true, "fr": true, "ru": true, "pt": true, "es": true, "it": true, "ar": true, "id": true, "vi": true, "th": true, "ms": true, "ur": true, "tr": true, "sw": true}
+
+func sourceLanguagesForProvider(provider string) []string {
+	switch provider {
+	case "aliyun":
+		return []string{"zh", "en", "de"}
+	case "demo", "luna":
+		return []string{"zh", "en"}
+	default:
+		return nil
+	}
+}
 
 type startFrame struct {
 	Type, SessionID, Ticket, Provider, SourceLanguage, Voice string
@@ -82,7 +94,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid or expired session ticket"})
 		return
 	}
-	if (frame.SourceLanguage != "zh" && frame.SourceLanguage != "en") || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
+	if !slices.Contains(sourceLanguagesForProvider(frame.Provider), frame.SourceLanguage) || len(frame.TargetLanguages) == 0 || len(frame.TargetLanguages) > 3 {
 		_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid language selection"})
 		return
 	}
@@ -190,7 +202,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		// A translation provider can finish before ASR and audio drain. The Web
 		// client closes on translation_complete; only the aggregate final state
 		// below is authoritative for this composed community stream.
-		if e.Type == "translation_complete" {
+		if e.Type == "translation_complete" || (e.Type == "state" && e.State == "finished") {
 			return true
 		}
 		if e.Type == "audio_config" {

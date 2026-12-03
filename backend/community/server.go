@@ -299,10 +299,19 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 	defaultID := ""
 	for _, id := range []string{"demo", "luna", "aliyun"} {
 		if p := a.providers[id]; p != nil {
-			if p.Ready() && defaultID == "" {
+			ready := p.Ready()
+			if ready && defaultID == "" {
 				defaultID = id
 			}
-			providers = append(providers, map[string]any{"id": id, "ready": p.Ready(), "configured": p.Ready(), "model": map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "aliyun": "Qwen LiveTranslate"}[id], "voiceClone": false, "reason": "Configure provider credentials in the backend .env"})
+			entry := map[string]any{
+				"id": id, "ready": ready, "configured": ready, "voiceClone": false,
+				"model":  map[string]string{"demo": "模拟体验（非真实翻译）", "luna": "LunaLT Flash v3", "aliyun": "Qwen LiveTranslate"}[id],
+				"reason": "Configure provider credentials in the backend .env",
+			}
+			if ready {
+				entry["sourceLanguages"] = sourceLanguagesForProvider(id)
+			}
+			providers = append(providers, entry)
 		}
 	}
 	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})

@@ -33,7 +33,7 @@ import { LiveShareConfirmation } from '../components/LiveShareConfirmation'
 import { SessionShareDialog } from '../components/SessionShareDialog'
 import { ConsumerRecordShare } from '../components/ConsumerRecordShare'
 import { useLiveSharing, existingLiveShare, type ShareSnapshot, type LivePublishStatus } from '../hooks/useLiveSharing'
-import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, writeShowcasePreferences } from '../lib/showcasePreferences'
+import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, showcaseSourceOptions, writeShowcasePreferences } from '../lib/showcasePreferences'
 import { SessionAudioDownloads } from '../components/SessionAudioDownloads'
 import { SentencePlaybackIcon } from '../components/SentencePlaybackIcon'
 import { Children, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -2006,18 +2006,20 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const providers = useMemo(() => routesForService(routes, service), [routes, service])
   const defaultProvider = preferredShowcaseProvider(providers)?.id || ''
   const [chosenProvider, setChosenProvider] = useState(returnView?.provider || storedMenuSettings.provider || '')
-  const provider = resolveShowcaseProvider(providers, chosenProvider, defaultProvider)
+  const readyProviders = providers.filter((item) => item.ready)
+  const provider = returnView?.provider || (readyProviders.some(({ id }) => id === chosenProvider) ? chosenProvider : defaultProvider)
   const selectedProvider = providers.find((item) => item.id === provider)
   const baseProvider = selectedProvider ? baseProviderID(selectedProvider) : provider
   const translationModel: ShowcaseTranslationModel = 'flash-v2'
   const ttsModel = showcaseTTSModel(provider)
-  const [sourceLanguage, setSourceLanguage] = useState(returnView?.sourceLanguage || (scene ? scenePreferences!.sourceLanguage : (canaryUi && !storedPreferences.solo?.sourceLanguage ? 'auto' : normalizeShowcaseSourceLanguage(storedPreferences.solo?.sourceLanguage))))
-  const sourceOptions = useMemo(() => config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages), [config?.consumerSourceLanguages, scene, canaryUi])
-  useEffect(() => {
-    if (!returnView && config?.consumerSourceLanguages && !sourceOptions.includes(sourceLanguage)) {
-      setSourceLanguage(sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
-    }
-  }, [config?.consumerSourceLanguages, returnView, sourceOptions, sourceLanguage])
+  const [sourcePreference, setSourceLanguage] = useState(returnView?.sourceLanguage
+    || scenePreferences?.sourceLanguage || storedPreferences.solo?.sourceLanguage || (scene || canaryUi ? 'auto' : 'zh'))
+  const sourceOptions = showcaseSourceOptions(
+    selectedProvider,
+    config?.consumerSourceLanguages || (scene || canaryUi ? ['auto', ...showcaseSourceLanguages] : showcaseSourceLanguages),
+  )
+  const sourceLanguage = returnView?.sourceLanguage || (sourceOptions.includes(sourcePreference)
+    ? sourcePreference : sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
   const maxSoloTargets = scene === 'conversation' ? 2 : soloTargetLanguageLimit(settingsCatalog)
   const [selectedTargets, setTargetLanguages] = useState<string[]>(returnView?.targetLanguages || scenePreferences?.targetLanguages || storedPreferences.solo?.targetLanguages || ['en'])
   const [primaryLanguage, setPrimaryLanguage] = useState(returnView?.primaryLanguage || scenePreferences?.primaryLanguage || storedPreferences.solo?.primaryLanguage || 'en')
@@ -2040,9 +2042,9 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
     if (!returnView && targetLanguages.join(',') !== selectedTargets.join(',')) setTargetLanguages(targetLanguages)
   }, [returnView, targetLanguages, selectedTargets])
   useEffect(() => {
-    if (scene) writeScenePreferences(scene, { sourceLanguage, targetLanguages, primaryLanguage })
-    else writeShowcasePreferences({ solo: { sourceLanguage, targetLanguages, primaryLanguage } })
-  }, [scene, sourceLanguage, targetLanguages, primaryLanguage])
+    if (scene) writeScenePreferences(scene, { sourceLanguage: sourcePreference, targetLanguages, primaryLanguage })
+    else writeShowcasePreferences({ solo: { sourceLanguage: sourcePreference, targetLanguages, primaryLanguage } })
+  }, [scene, sourcePreference, targetLanguages, primaryLanguage])
   // Browser output routing cannot reliably identify separate headphones. Scene
   // sessions start with captions; the listener can explicitly enable one output.
   const [muted, setMuted] = useState(Boolean(scene))
@@ -2783,6 +2785,13 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
       <div className="realtime-showcase-settings-title"><strong>{quickAudioEnabled ? '模式设置' : busy ? SETTINGS_PANEL_COPY.busy.title : 'Luna-LT-Flash 同传设置'}</strong>{!quickAudioEnabled && <span>{recording ? SETTINGS_PANEL_COPY.busy.subtitle : SETTINGS_PANEL_COPY.solo.subtitle}</span>}</div>
       <ShowcaseSettingsInfoDialog topic={settingsInfoTopic} onClose={closeSettingsInfo} />
       <div className="showcase-panel-fields">
+        {!busy && !terminal && readyProviders.length > 1 && <PanelRow label="翻译服务">
+          <DeviceCombobox ariaLabel="选择翻译服务" options={readyProviders.map(({ id, model }) => ({ value: id, label: model }))}
+            value={provider} disabled={false} onChange={(id) => {
+              menuSettingsTouchedRef.current = true
+              setChosenProvider(id)
+            }} />
+        </PanelRow>}
         {(quickAudioEnabled || !busy || recording) && <PanelRow label="输入设备"><DeviceCombobox ariaLabel="选择输入设备" options={inputOptions} value={inputDeviceId} disabled={deviceSwitching || (busy && !recording)} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeInputDevice(value) }} /></PanelRow>}
         {recording && session.inputDeviceSwitching && <p className="showcase-output-device-hint">正在切换麦克风，当前设备：{actualInputLabel}</p>}
         {(!busy || recording) && isHeadsetEarpieceLabel(selectedInputLabel) && <p className="showcase-output-device-hint">浏览器将 Headset earpiece 列为输入设备；名称不能确认实际收音麦克风。</p>}

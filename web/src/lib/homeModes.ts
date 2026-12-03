@@ -70,7 +70,7 @@ export type SceneLanguagePreferences = {
 }
 
 const sceneStoragePrefix = 'simultrans.homeScenePreferences.v1:'
-const sourceCodes = new Set(['auto', 'zh', 'en', 'ja', 'ko'])
+const sourceCodes = new Set(['auto', 'zh', 'en', 'ja', 'ko', 'de'])
 const targetCodes = new Set(omniTargetLanguages.map(language => language.code))
 
 function normalizeScenePreferences(scene: WebSceneMode, value: unknown): SceneLanguagePreferences {
