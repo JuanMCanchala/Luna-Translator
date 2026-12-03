@@ -30,14 +30,20 @@
 </p>
 
 <p align="center">
-  中文 · <a href="README.en.md">English</a>
+  README · 简体中文 · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
   <a href="https://simultrans.lunalabs.cn/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-try-dark.svg" /><img src="docs/assets/badges/cta-try.svg" alt="在线体验" height="40" /></picture></a>
   <a href="examples/quickstart/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-api-dark.svg" /><img src="docs/assets/badges/cta-api.svg" alt="Go API 快速开始" height="40" /></picture></a>
-  <br />
-  <a href="#安装与快速开始">自托管社区版</a> · <a href="ios/README.md">iOS 源码与构建</a> · <a href="solutions/README.md">按场景接入</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">同传 v3 API 文档</a> · <a href="#官方网页版与产品介绍">官方网页版</a>
+</p>
+
+<p align="center">
+  <strong>产品欢迎页</strong> · <a href="https://simultrans.lunalabs.cn/welcome/?lang=zh-CN">简体中文</a> · <a href="https://simultrans.vuilabs.ai/welcome/?lang=en">English</a>
+</p>
+
+<p align="center">
+  <a href="#安装与快速开始">自托管社区版</a> · <a href="ios/README.md">iOS 源码与构建</a> · <a href="solutions/README.md">按场景接入</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">同传 v3 API 文档</a> · <a href="#官方网页版与产品介绍">地区入口</a>
 </p>
 
 ## 边说，边译，边听
@@ -236,11 +242,11 @@ python3 scripts/check-public-content.py
 
 ## 官方网页版与产品介绍
 
-| 地区 | 产品介绍（Welcome） | 官方网页版 |
+| 地区 | 产品欢迎页 | 官方网页版 |
 |---|---|---|
-| 中国大陆 | [大陆产品页](https://simultrans.lunalabs.cn/welcome/) | [打开大陆网页版](https://simultrans.lunalabs.cn/) |
-| 国际通用入口 | [国际产品页（英文）](https://simultrans.vuilabs.ai/welcome/?lang=en) | [打开国际网页版](https://simultrans.vuilabs.ai/) |
-| 美国（北美） | [北美产品页（英文）](https://simultrans.vuilabs.ai/us/welcome/?lang=en) | [打开北美网页版](https://simultrans.vuilabs.ai/us/) |
+| 中国大陆 | [简体中文](https://simultrans.lunalabs.cn/welcome/?lang=zh-CN) | [打开大陆网页版](https://simultrans.lunalabs.cn/) |
+| 国际通用入口 | [English](https://simultrans.vuilabs.ai/welcome/?lang=en) | [打开国际网页版](https://simultrans.vuilabs.ai/) |
+| 美国（北美） | [English（北美）](https://simultrans.vuilabs.ai/us/welcome/?lang=en) | [打开北美网页版](https://simultrans.vuilabs.ai/us/) |
 
 官方网页版与独立部署的社区工作区使用各自的账号和数据。国际和北美网页版需要先登录。官方 API 的能力和协议另见[国内同传 API 文档](https://doc.vuilabs.cn/api-reference/realtime-interpretation/)。
 

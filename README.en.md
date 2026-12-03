@@ -28,14 +28,20 @@
 </p>
 
 <p align="center">
-  <a href="README.md">中文</a> · English
+  README · <a href="README.md">简体中文</a> · English
 </p>
 
 <p align="center">
   <a href="https://simultrans.vuilabs.ai/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-try-en-dark.svg" /><img src="docs/assets/badges/cta-try-en.svg" alt="Try online" height="40" /></picture></a>
   <a href="examples/quickstart/README.en.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-api-en-dark.svg" /><img src="docs/assets/badges/cta-api-en.svg" alt="Go API Quickstart" height="40" /></picture></a>
-  <br />
-  <a href="#installation-and-quick-start">Self-host the community edition</a> · <a href="ios/README.en.md">iOS source and build guide</a> · <a href="solutions/README.en.md">Browse solutions</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">Interpretation v3 API (Chinese)</a> · <a href="#official-web-app-and-product-pages">Official Web app</a>
+</p>
+
+<p align="center">
+  <strong>Product welcome</strong> · <a href="https://simultrans.vuilabs.ai/welcome/?lang=en">English</a> · <a href="https://simultrans.lunalabs.cn/welcome/?lang=zh-CN">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="#installation-and-quick-start">Self-host the community edition</a> · <a href="ios/README.en.md">iOS source and build guide</a> · <a href="solutions/README.en.md">Browse solutions</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">Interpretation v3 API (Chinese)</a> · <a href="#official-web-app-and-product-pages">Regional access</a>
 </p>
 
 ## Speak, translate, listen
@@ -234,11 +240,11 @@ Next priorities include physical-device iOS audio and live provider validation, 
 
 ## Official Web app and product pages
 
-| Region | Product page (Welcome) | Official Web app |
+| Region | Product welcome | Official Web app |
 |---|---|---|
-| International entry point | [International product page](https://simultrans.vuilabs.ai/welcome/?lang=en) | [Open the international Web app](https://simultrans.vuilabs.ai/) |
-| US (North America) | [North America product page](https://simultrans.vuilabs.ai/us/welcome/?lang=en) | [Open the North America Web app](https://simultrans.vuilabs.ai/us/) |
-| Mainland China | [Mainland China product page](https://simultrans.lunalabs.cn/welcome/) | [Open the Mainland China Web app](https://simultrans.lunalabs.cn/) |
+| International entry point | [English](https://simultrans.vuilabs.ai/welcome/?lang=en) | [Open the international Web app](https://simultrans.vuilabs.ai/) |
+| US (North America) | [English (North America)](https://simultrans.vuilabs.ai/us/welcome/?lang=en) | [Open the North America Web app](https://simultrans.vuilabs.ai/us/) |
+| Mainland China | [简体中文](https://simultrans.lunalabs.cn/welcome/?lang=zh-CN) | [Open the Mainland China Web app](https://simultrans.lunalabs.cn/) |
 
 The official Web app and self-hosted workspaces use separate accounts and data. The international and North America Web apps require sign-in. For the official service's capabilities and protocol, see the [Mainland China interpretation API reference](https://doc.vuilabs.cn/api-reference/realtime-interpretation/) (in Chinese).
 
