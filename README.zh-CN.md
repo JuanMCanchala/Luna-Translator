@@ -89,6 +89,7 @@ Web 和 iOS 都可以在模拟模式下运行。真实识别与翻译需要在�
 
 ## 最新动态
 
+- **2026-12-04 · [v0.1.4](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.4)** · 社区版安全维护更新，升级 WebSocket 依赖和 Go 工具链。[发布说明](docs/release-v0.1.4.md)
 - **2026-12-03 · [v0.1.3](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.3)** · 首次在发行包中提供 [iOS 社区版源码](ios/README.md)。社区 Web 按录音开始时间保存和排序历史记录，支持导出 TXT，并在语音识别中断或上游连接失败时显示提示。[发布说明](docs/release-v0.1.3.md)
 - **2026-11-29 · main** · 自托管 Web 的浏览器标题、登录页和会话分享入口统一使用「Luna 同传」，iOS 社区版同步更新简体中文工作区名称。
 - **2026-11-27 · main** · 社区 Web 修复原文识别重连后字幕停止更新的问题，Welcome 页更新简繁品牌名。Go 后端的 Luna Bearer 适配器改用结构化术语词对，VAD 默认关闭。[模型配置与协议](docs/providers.md)
@@ -198,7 +199,7 @@ DASHSCOPE_EMBEDDING_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/c
 
 ## 本地开发
 
-需要 **Node.js 22.12+、Go 1.26.10+**。在仓库根目录安装依赖：
+需要 **Node.js 22.12+、Go 1.26.11+**。在仓库根目录安装依赖：
 
 ```sh
 npm ci
