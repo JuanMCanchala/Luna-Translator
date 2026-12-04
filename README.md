@@ -190,6 +190,8 @@ Run the startup script again to apply the configuration. For the Luna Bearer con
 
 To use the extended input languages in the Web workspace, set `ENABLE_BAILIAN_TRANSLATE=true` and restart. Open the single-speaker workspace, select **Qwen LiveTranslate** under **翻译服务** (Translation service) in settings if both providers are ready, then choose an input language. See [Model Studio setup](docs/providers.md#百炼).
 
+Select **LunaLT Flash v3** to translate Chinese or English into Cantonese. The Web picker indicates which supported outputs offer captions and translated audio. Cantonese audio is available from saved sessions. See [provider language support](docs/providers.md#浏览器到社区后端).
+
 The community UI pairs text by whole utterance or speaking turn. Embeddings score similarity; they do not provide validated sentence-level alignment. See [configuration and protocols](docs/providers.md) for more options. Keep your `.env` and credentials out of commits and public Issues.
 
 ## Local development

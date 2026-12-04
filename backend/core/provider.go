@@ -25,7 +25,7 @@ type SessionConfig struct {
 	SourceLanguage         string `json:"sourceLanguage"`
 	TargetLanguage         string `json:"targetLanguage"`
 	VoiceClone             bool   `json:"voiceClone"`
-	// TextOnly is an internal meeting policy, never a client-controlled provider option.
+	// TextOnly is set by server policy and cannot be set in a client frame.
 	TextOnly                 bool   `json:"-"`
 	VoiceCloneFrequency      string `json:"voiceCloneFrequency"`
 	Voice                    string `json:"voice"`

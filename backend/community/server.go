@@ -20,6 +20,7 @@ import (
 	"simultrans/providers/aliyun"
 	"simultrans/providers/lunapublic"
 	"simultrans/providers/qwenasr"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -310,11 +311,16 @@ func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 			}
 			if ready {
 				entry["sourceLanguages"] = sourceLanguagesForProvider(id)
+				targets := targetLanguagesForProvider(id)
+				entry["targetLanguages"] = targets
+				entry["audioTargetLanguages"] = slices.DeleteFunc(slices.Clone(targets), func(language string) bool {
+					return !targetSupportsAudio(id, language)
+				})
 			}
 			providers = append(providers, entry)
 		}
 	}
-	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}})
+	respond(w, 200, map[string]any{"defaultProvider": defaultID, "providers": providers, "configured": true, "voiceClone": false, "consumerVoiceCloneRequired": false, "historySharing": false, "annotationStorage": false, "annotationV2Storage": false, "buildSha": a.cfg.Build, "eventSchemaVersion": 1, "community": true, "demo": a.cfg.Demo, "sourceAsrConfigured": a.asr.Ready(), "consumerSourceLanguages": []string{"zh", "en"}, "consumerTargetLanguages": commonTargetLanguages})
 }
 func (a *App) preflight(w http.ResponseWriter, r *http.Request) {
 	var b struct{ Provider string }

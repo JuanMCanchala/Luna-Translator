@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"simultrans/core"
 	"simultrans/providers/aliyun"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -37,9 +38,11 @@ func TestPublicConfigProviderSourceLanguages(t *testing.T) {
 				DefaultProvider         string
 				ConsumerSourceLanguages []string
 				Providers               []struct {
-					ID              string
-					Ready           bool
-					SourceLanguages []string
+					ID                   string
+					Ready                bool
+					SourceLanguages      []string
+					TargetLanguages      []string
+					AudioTargetLanguages []string
 				}
 			}
 			if err := json.Unmarshal(res.Body.Bytes(), &got); res.Code != http.StatusOK || err != nil {
@@ -56,10 +59,16 @@ func TestPublicConfigProviderSourceLanguages(t *testing.T) {
 			if len(got.Providers) != count || got.Providers[0].ID != "luna" || !reflect.DeepEqual(got.Providers[0].SourceLanguages, wantCommon) {
 				t.Fatalf("unexpected providers: %+v", got.Providers)
 			}
+			if !slices.Contains(got.Providers[0].TargetLanguages, "yue") || !slices.Contains(got.Providers[0].AudioTargetLanguages, "yue") {
+				t.Fatalf("Luna did not advertise Cantonese text and audio: %+v", got.Providers[0])
+			}
 			if count == 2 {
 				entry := got.Providers[1]
 				if entry.ID != "aliyun" || entry.Ready != (test.want != nil) || !reflect.DeepEqual(entry.SourceLanguages, test.want) {
 					t.Fatalf("unexpected Aliyun config: %+v", entry)
+				}
+				if entry.Ready && (!slices.Contains(entry.TargetLanguages, "sw") || slices.Contains(entry.AudioTargetLanguages, "sw") || slices.Contains(entry.TargetLanguages, "yue")) {
+					t.Fatalf("unexpected Aliyun output capabilities: %+v", entry)
 				}
 			}
 		})

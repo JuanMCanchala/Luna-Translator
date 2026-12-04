@@ -46,6 +46,8 @@ LUNA_HOTWORDS='[{"source":"西湖","target":"West Lake"}]'
 
 票据与 provider/sessionId 绑定，30 秒有效。已就绪服务在 `GET /api/config` 的 `providers[].sourceLanguages` 报告支持的输入语言。百炼为 `zh`、`en`、`de`、`es`、`it`、`sv`、`fr`、`nl`、`da`，Luna 和模拟服务为 `zh`、`en`。顶层 `consumerSourceLanguages` 提供旧版客户端通用的中英文列表。单次最多 3 个不重复目标语言，每个部署最多同时接收 4 条连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发和额度可能更低。
 
+同一服务商的 `targetLanguages` 报告可选的目标语言，`audioTargetLanguages` 报告其中带译音的语种。Web 单人同传在 Luna 服务就绪时开放粤语（`yue`）字幕和译音，已保存会话的粤语音轨可通过 `output-yue` 回放。百炼的斯瓦希里语（`sw`）使用仅字幕模式。顶层 `consumerTargetLanguages` 继续给旧客户端提供通用的语种列表。
+
 模型未配置、鉴权失败、连接中断或超时时，应用返回错误；不会用模拟结果替代真实会话。`DEMO_MODE=true` 时只注册模拟服务，固定示例与提示音始终明确标注。
 
 社区 v0.1 的单人字幕按整段、双向字幕按每轮发言展示，避免把独立 ASR 和译音的不同分句误配。Embedding 适配接口可独立调用与扩展，不能推断出已验证的逐句边界。

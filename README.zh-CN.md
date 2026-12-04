@@ -192,6 +192,8 @@ DASHSCOPE_EMBEDDING_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/c
 
 在 Web 启用百炼的扩展输入语种时，将 `ENABLE_BAILIAN_TRANSLATE` 设为 `true` 并重启。打开单人同传，若两个翻译服务均就绪，在设置的「翻译服务」选择 **Qwen LiveTranslate**，再选择原文语言。详见 [百炼配置](docs/providers.md#百炼)。
 
+在 Web 单人同传选择 **LunaLT Flash v3** 后，可把中文或英语译成粤语。输出菜单会标明「仅字幕」或「字幕＋译音」。粤语译音可从已保存的会话回放。详见 [服务商语言能力](docs/providers.md#浏览器到社区后端)。
+
 社区版按整段或每轮发言展示原译文。Embedding 提供向量评分，不能代替已验证的逐句对齐模型。更多参数和适配方式见 [模型配置与协议](docs/providers.md)。自己的 `.env` 和密钥应留在本机，不提交到仓库或公开 Issue。
 
 ## 本地开发

@@ -13,6 +13,8 @@ export type PublicProvider = {
   reason?: string
   configured?: boolean
   sourceLanguages?: string[]
+  targetLanguages?: string[]
+  audioTargetLanguages?: string[]
 }
 
 export type RealtimeService = 'websocket' | 'livekit' | 'volc-rtc'

@@ -1,6 +1,7 @@
 package aliyun
 
 import (
+	"slices"
 	"testing"
 
 	"simultrans/core"
@@ -194,5 +195,22 @@ func TestSessionUpdatePreservesAdditionalEuropeanSources(t *testing.T) {
 				t.Fatalf("source language = %q, want %q", source["language"], language)
 			}
 		})
+	}
+}
+
+func TestTextOnlyTranslation(t *testing.T) {
+	payload := sessionUpdate(core.SessionConfig{SourceLanguage: "en", TargetLanguage: "sw", TextOnly: true})
+	session := payload["session"].(map[string]any)
+	if !slices.Equal(session["modalities"].([]string), []string{"text"}) || session["output_audio_format"] != nil {
+		t.Fatalf("unexpected text-only config: %v", session)
+	}
+	normalizer := streamNormalizer{}
+	preview, ok := normalizer.normalize("response.text.text", map[string]any{"text": "Habari", "stash": " yako"})
+	if !ok || preview.Type != "translation_update" || preview.Text != "Habari yako" {
+		t.Fatalf("unexpected text-only preview: %+v", preview)
+	}
+	done, ok := normalizer.normalize("response.text.done", map[string]any{"text": "Habari yako?"})
+	if !ok || done.Type != "translation_done" || done.Text != "Habari yako?" {
+		t.Fatalf("unexpected text-only result: %+v", done)
 	}
 }

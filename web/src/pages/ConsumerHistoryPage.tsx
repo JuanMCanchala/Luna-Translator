@@ -10,6 +10,7 @@ import '../styles/consumer-history.css'
 import ConsumerPageFrame from '../components/ConsumerPageFrame'
 import { ConsumerHistoryRejoinableMeetings } from '../components/ConsumerHistoryRejoinableMeetings'
 import { hasHistoryAudioSamples, loadHistoryAudio, type HistoryAudioArchive } from '@simultrans/ui-shared/src/historyAudio'
+import { qwenAudioTargetCodes } from '@simultrans/ui-shared/src/languageCapabilities'
 import { sessionExitLabel } from '../lib/sessionRecovery'
 import { FinishedSessionView } from '../components/FinishedSessionView'
 import { finishedSessionDataFromRecord } from '../lib/finishedSessionData'
@@ -240,7 +241,8 @@ function useConsumerHistoryTracks(record: ConsumerHistoryRecord) {
   const canRetry = hasAudioTracks && archives !== null && sessionIds.some(id => {
     const archive = archives[id]
     return !hasHistoryAudioSamples(archive?.input) || targetLanguages.some(language => (
-      !hasHistoryAudioSamples(archive?.outputs?.[language])
+      (record.provider !== 'aliyun' || qwenAudioTargetCodes.has(language))
+      && !hasHistoryAudioSamples(archive?.outputs?.[language])
       && !(language === record.targetLanguage && hasHistoryAudioSamples(archive?.output))
     ))
   })

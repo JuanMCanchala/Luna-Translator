@@ -26,9 +26,9 @@ import (
 )
 
 var safeID = regexp.MustCompile(`^cs-[a-f0-9]{48}$`)
-var safeKind = regexp.MustCompile(`^(input|output(?:-[a-z]{2})?)$`)
+var safeKind = regexp.MustCompile(`^(input|output-[a-z]{2,3})$`)
 var asrReconnect = regexp.MustCompile(`正在自动重连\s*[（(]\s*[0-9]+\s*/\s*[0-9]+\s*[)）]`)
-var languages = map[string]bool{"zh": true, "en": true, "ja": true, "ko": true, "de": true, "fr": true, "ru": true, "pt": true, "es": true, "it": true, "ar": true, "id": true, "vi": true, "th": true, "ms": true, "ur": true, "tr": true, "sw": true}
+var commonTargetLanguages = []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw"}
 
 func sourceLanguagesForProvider(provider string) []string {
 	switch provider {
@@ -39,6 +39,21 @@ func sourceLanguagesForProvider(provider string) []string {
 	default:
 		return nil
 	}
+}
+
+func targetLanguagesForProvider(provider string) []string {
+	switch provider {
+	case "luna":
+		return append(slices.Clone(commonTargetLanguages), "yue")
+	case "aliyun", "demo":
+		return commonTargetLanguages
+	default:
+		return nil
+	}
+}
+
+func targetSupportsAudio(provider, language string) bool {
+	return provider != "aliyun" || language != "sw"
 }
 
 type startFrame struct {
@@ -99,8 +114,9 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	seen := map[string]bool{}
+	supportedTargets := targetLanguagesForProvider(frame.Provider)
 	for _, lang := range frame.TargetLanguages {
-		if !languages[lang] || seen[lang] {
+		if !slices.Contains(supportedTargets, lang) || seen[lang] {
 			_ = ws.WriteJSON(core.Event{Type: "error", Error: "Invalid target language"})
 			return
 		}
@@ -139,7 +155,11 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 			local := make(chan core.Event, 64)
 			ended := make(chan error, 1)
 			go func() {
-				ended <- p.Run(ctx, core.SessionConfig{SessionID: frame.SessionID, SourceLanguage: frame.SourceLanguage, TargetLanguage: language, Voice: frame.Voice, VoiceClone: frame.VoiceClone}, input.audio, local)
+				ended <- p.Run(ctx, core.SessionConfig{
+					SessionID: frame.SessionID, SourceLanguage: frame.SourceLanguage, TargetLanguage: language,
+					Voice: frame.Voice, VoiceClone: frame.VoiceClone,
+					TextOnly: !asr && !targetSupportsAudio(frame.Provider, language),
+				}, input.audio, local)
 			}()
 			forward := func(e core.Event, err error) {
 				if asr && !strings.HasPrefix(e.Type, "source_") && e.Type != "error" && e.Type != "asr_error" {
@@ -378,12 +398,12 @@ func (a *App) serveAudio(w http.ResponseWriter, r *http.Request, rec map[string]
 		}
 	}
 	kind := r.PathValue("kind")
+	if kind == "output" {
+		kind = "output-" + fmt.Sprint(rec["targetLanguage"])
+	}
 	if !allowed || !safeID.MatchString(session) || !safeKind.MatchString(kind) {
 		problem(w, 404, "Audio not found")
 		return
-	}
-	if kind == "output" {
-		kind = "output-" + fmt.Sprint(rec["targetLanguage"])
 	}
 	file, err := os.Open(filepath.Join(a.cfg.DataDir, "audio", session, kind+".wav"))
 	if err != nil {

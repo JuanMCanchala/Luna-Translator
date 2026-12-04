@@ -64,7 +64,9 @@ func (a Adapter) Run(ctx context.Context, config core.SessionConfig, audio <-cha
 		return fmt.Errorf("发送会话配置失败: %w", err)
 	}
 	events <- core.Event{Type: "state", State: "connected"}
-	events <- core.Event{Type: "audio_config", SampleRate: aliyunOutputSampleRate}
+	if !config.TextOnly {
+		events <- core.Event{Type: "audio_config", SampleRate: aliyunOutputSampleRate}
+	}
 
 	readDone := make(chan error, 1)
 	go func() {
@@ -147,7 +149,12 @@ func sessionUpdate(config core.SessionConfig) map[string]any {
 			"language": languageOr(config.TargetLanguage, "en"),
 		},
 	}
-	if config.VoiceClone {
+	if config.TextOnly {
+		session["modalities"] = []string{"text"}
+		delete(session, "voice")
+		delete(session, "enable_voice_clone")
+		delete(session, "output_audio_format")
+	} else if config.VoiceClone {
 		frequency := config.VoiceCloneFrequency
 		if frequency != "always" {
 			frequency = "once"
@@ -217,10 +224,10 @@ func (n *streamNormalizer) normalize(typeName string, payload map[string]any) (c
 			SegmentID:   firstString(payload, "item_id"),
 			SegmentText: committedTranscriptPart(previous, n.sourceCommitted, raw),
 		}, n.sourceCommitted != ""
-	case "response.audio_transcript.text":
+	case "response.audio_transcript.text", "response.text.text":
 		preview := joinTranscript(firstString(payload, "text"), firstString(payload, "stash"))
 		return core.Event{Type: "translation_update", Text: joinTranscript(n.translationCommitted, preview)}, preview != ""
-	case "response.audio_transcript.done":
+	case "response.audio_transcript.done", "response.text.done":
 		raw := firstString(payload, "transcript", "text")
 		previous := n.translationCommitted
 		n.translationCommitted = appendTranscript(previous, raw)

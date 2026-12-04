@@ -2,7 +2,8 @@ import { omniTargetLanguages, qwenSourceCodes } from '@simultrans/ui-shared/src/
 import type { PublicProvider } from '@simultrans/ui-shared/src/lib/config'
 
 const storageKey = 'simultrans.showcasePreferences.v1'
-const targetCodes = new Set(omniTargetLanguages.map(({ code }) => code))
+export const communityTargetLanguageOptions = [...omniTargetLanguages, { code: 'yue', name: '粵語(粤语)' }]
+const targetCodes = new Set(communityTargetLanguageOptions.map(({ code }) => code))
 export const showcaseSourceLanguages = ['zh', 'en', 'ja', 'ko']
 
 export function normalizeShowcaseSourceLanguage(value: string | undefined, fallback = 'zh'): string {
@@ -11,6 +12,14 @@ export function normalizeShowcaseSourceLanguage(value: string | undefined, fallb
 
 export function showcaseSourceOptions(provider: PublicProvider | undefined, fallback: string[]): string[] {
   return provider?.ready && provider.sourceLanguages?.length ? provider.sourceLanguages : fallback
+}
+
+export function showcaseTargetOptions(provider: PublicProvider | undefined, fallback?: string[]): string[] {
+  const targets = provider?.ready ? provider.targetLanguages : undefined
+  if (targets) {
+    return communityTargetLanguageOptions.map(({ code }) => code).filter(code => targets.includes(code))
+  }
+  return omniTargetLanguages.map(({ code }) => code).filter(code => !fallback || fallback.includes(code))
 }
 
 export type LanguagePreferences = {

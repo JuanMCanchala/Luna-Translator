@@ -33,7 +33,7 @@ import { LiveShareConfirmation } from '../components/LiveShareConfirmation'
 import { SessionShareDialog } from '../components/SessionShareDialog'
 import { ConsumerRecordShare } from '../components/ConsumerRecordShare'
 import { useLiveSharing, existingLiveShare, type ShareSnapshot, type LivePublishStatus } from '../hooks/useLiveSharing'
-import { limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, showcaseSourceOptions, writeShowcasePreferences } from '../lib/showcasePreferences'
+import { communityTargetLanguageOptions, limitShowcaseTargets, normalizeShowcaseSourceLanguage, readShowcasePreferences, showcaseSourceLanguages, showcaseSourceOptions, showcaseTargetOptions, writeShowcasePreferences } from '../lib/showcasePreferences'
 import { SessionAudioDownloads } from '../components/SessionAudioDownloads'
 import { SentencePlaybackIcon } from '../components/SentencePlaybackIcon'
 import { Children, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -369,12 +369,12 @@ const showcaseTargetLanguages = omniTargetLanguages.map(({ code }) => code)
 const languageLabels: Record<string, string> = {
   auto: '自动', zh: '中', en: '英', ja: '日', ko: '韩', de: '德', fr: '法', ru: '俄', pt: '葡',
   es: '西', it: '意', ar: '阿', id: '印', vi: '越', th: '泰', ms: '马', ur: '乌', tr: '土', sw: '斯',
-  sv: '瑞', nl: '荷', da: '丹',
+  sv: '瑞', nl: '荷', da: '丹', yue: '粤',
 }
 export const languageNames: Record<string, string> = {
   auto: '自动识别',
   sv: 'Svenska', nl: 'Nederlands', da: 'Dansk',
-  ...Object.fromEntries(omniTargetLanguages.map(({ code, name }) => [code, name.replace(/\([^)]*\)$/, '')])),
+  ...Object.fromEntries(communityTargetLanguageOptions.map(({ code, name }) => [code, name.replace(/\([^)]*\)$/, '')])),
 }
 /** 结束页概要用的 mm:ss（超过一小时显示 h:mm:ss）。 */
 export function formatShowcaseDuration(ms: number): string {
@@ -388,7 +388,7 @@ export function formatShowcaseDuration(ms: number): string {
 
 // 中文语言名，用于结束页「生成韩语译文」这类中文文案；未列出的取名称里的中文括注，再退到原名。
 export const chineseLanguageNames: Record<string, string> = {
-  ...Object.fromEntries(omniTargetLanguages.map(({ code, name }) => [code, /\(([^)]*)\)$/.exec(name)?.[1] || name])),
+  ...Object.fromEntries(communityTargetLanguageOptions.map(({ code, name }) => [code, /\(([^)]*)\)$/.exec(name)?.[1] || name])),
   zh: '中文', en: '英语', ja: '日语', ko: '韩语', de: '德语', fr: '法语', ru: '俄语', pt: '葡萄牙语', es: '西班牙语',
   it: '意大利语', ar: '阿拉伯语', id: '印尼语', vi: '越南语', th: '泰语', ms: '马来语', ur: '乌尔都语', tr: '土耳其语', sw: '斯瓦希里语',
   sv: '瑞典语', nl: '荷兰语', da: '丹麦语',
@@ -849,10 +849,21 @@ export function SoloTranscriptRow({
   )
 }
 
-export function LanguageDirectionSelect({ side, sourceLanguage, sourceOptions, selected, maxTargets = maxShowcaseTargetLanguages, allowedTargets, disabled, open, onOpenChange, onSourceChange, onToggle }: {
-  side?: '甲' | '乙'; sourceLanguage: string; sourceOptions: string[]; selected: string[]; maxTargets?: number; allowedTargets: Set<string>; disabled: boolean; open: 'source' | 'target' | null; onOpenChange: (open: 'source' | 'target' | null) => void; onSourceChange: (language: string) => void; onToggle: (language: string) => void
+export function LanguageDirectionSelect({ side, sourceLanguage, sourceOptions, targetOptions = showcaseTargetLanguages, audioTargetLanguages, selected, maxTargets = maxShowcaseTargetLanguages, allowedTargets, disabled, open, onOpenChange, onSourceChange, onToggle }: {
+  side?: '甲' | '乙'; sourceLanguage: string; sourceOptions: string[]; targetOptions?: string[]; audioTargetLanguages?: string[];
+  selected: string[]; maxTargets?: number; allowedTargets: Set<string>; disabled: boolean; open: 'source' | 'target' | null;
+  onOpenChange: (open: 'source' | 'target' | null) => void; onSourceChange: (language: string) => void; onToggle: (language: string) => void
 }) {
   const canary = !side
+  const targetMenu = targetOptions.map(code => {
+    const language = displayLanguageName(code, canary)
+    const mode = audioTargetLanguages && (audioTargetLanguages.includes(code) ? '字幕＋译音' : '仅字幕')
+    const name = mode ? `${language} · ${mode}` : language
+    return {
+      code, label: languageLabels[code] || code.toUpperCase(), name, ariaLabel: name,
+      disabled: disabled || code === sourceLanguage || !allowedTargets.has(code) || (maxTargets > 1 && !selected.includes(code) && selected.length >= maxTargets),
+    }
+  })
   return <div className={`showcase-duo-language-select${side ? '' : ' showcase-duo-language-select--solo'}${open !== null ? ' is-open' : ''}`}>
     {side && <span className="showcase-duo-language-side">{side}</span>}
     <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输入语言` : '输入语言'} value={[sourceLanguage]} variant="source" canary={canary}
@@ -860,7 +871,7 @@ export function LanguageDirectionSelect({ side, sourceLanguage, sourceOptions, s
       disabled={disabled} open={open === 'source'} onOpenChange={value => onOpenChange(value ? 'source' : null)} onSelect={onSourceChange} />
     <span className="showcase-language-direction" aria-hidden="true">{canary ? <img src="/showcase/canary-figma/language-direction.svg" alt="" /> : '→'}</span>
     <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输出语言` : '输出语言'} value={selected} variant="target" canary={canary} multiple={maxTargets > 1}
-      options={showcaseTargetLanguages.map(code => ({ code, label: languageLabels[code] || code.slice(0, 2).toUpperCase(), name: displayLanguageName(code, canary), ariaLabel: displayLanguageName(code, canary), disabled: disabled || code === sourceLanguage || !allowedTargets.has(code) || (maxTargets > 1 && !selected.includes(code) && selected.length >= maxTargets) }))}
+      options={targetMenu}
       hint={maxTargets > 1 ? <p className="realtime-showcase-settings-note">最多选择 {maxTargets} 种输出语言</p> : undefined}
       disabled={disabled} open={open === 'target'} onOpenChange={value => onOpenChange(value ? 'target' : null)} onSelect={onToggle} />
   </div>
@@ -2023,12 +2034,11 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   )
   const sourceLanguage = returnView?.sourceLanguage || (sourceOptions.includes(sourcePreference)
     ? sourcePreference : sourceOptions.includes('auto') ? 'auto' : sourceOptions[0] || '')
-  const maxSoloTargets = scene === 'conversation' ? 2 : soloTargetLanguageLimit(settingsCatalog)
+  const maxSoloTargets = scene === 'conversation' ? 2 : Math.min(3, soloTargetLanguageLimit(settingsCatalog))
   const [selectedTargets, setTargetLanguages] = useState<string[]>(returnView?.targetLanguages || scenePreferences?.targetLanguages || storedPreferences.solo?.targetLanguages || ['en'])
   const [primaryLanguage, setPrimaryLanguage] = useState(returnView?.primaryLanguage || scenePreferences?.primaryLanguage || storedPreferences.solo?.primaryLanguage || 'en')
-  const supportedTargets = useMemo(() => config?.consumerTargetLanguages
-    ? showcaseTargetLanguages.filter(language => config.consumerTargetLanguages!.includes(language))
-    : showcaseTargetLanguages, [config?.consumerTargetLanguages])
+  const supportedTargets = useMemo(() => showcaseTargetOptions(selectedProvider, config?.consumerTargetLanguages),
+    [selectedProvider, config?.consumerTargetLanguages])
   const allowedTargets = useMemo(() => new Set(supportedTargets.filter(language => scene === 'conversation' || language !== sourceLanguage)), [supportedTargets, scene, sourceLanguage])
   // Finished records keep their original languages; only new sessions are narrowed.
   const targetLanguages = useMemo(() => {
@@ -2933,6 +2943,8 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           {!finishedView && (scene === 'conversation' ? <ConversationLanguageControls languages={[targetLanguages[0], targetLanguages[1]]} disabled={busy || Boolean(returnView)} onChange={languages => { setTargetLanguages(languages); setPrimaryLanguage(languages[0]) }} /> : <LanguageDirectionSelect
             sourceLanguage={sourceLanguage}
             sourceOptions={sourceOptions}
+            targetOptions={supportedTargets}
+            audioTargetLanguages={selectedProvider?.ready ? selectedProvider.audioTargetLanguages : undefined}
             selected={targetLanguages}
             maxTargets={maxSoloTargets}
             allowedTargets={allowedTargets}

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { readShowcasePreferences, showcaseSourceOptions, writeShowcasePreferences } from './showcasePreferences'
+import { readShowcasePreferences, showcaseSourceOptions, showcaseTargetOptions, writeShowcasePreferences } from './showcasePreferences'
 import { readScenePreferences, writeScenePreferences } from './homeModes'
 import type { MultilingualOutput } from '@simultrans/ui-shared/src/hooks/useMultilingualRealtimeSession'
 import {
@@ -457,5 +457,15 @@ describe('community European inputs', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('community provider outputs', () => {
+  it('exposes Cantonese only when the ready provider advertises it', () => {
+    const provider = { id: 'luna', model: 'Luna', ready: true, voiceClone: false, targetLanguages: ['en', 'yue'] }
+    expect(showcaseTargetOptions(provider, ['en'])).toEqual(['en', 'yue'])
+    expect(showcaseTargetOptions({ ...provider, ready: false }, ['en'])).toEqual(['en'])
+    expect(showcaseTargetOptions({ ...provider, targetLanguages: ['en'] }, ['en'])).toEqual(['en'])
+    expect(showcaseTargetOptions({ ...provider, targetLanguages: undefined }, ['en'])).toEqual(['en'])
   })
 })

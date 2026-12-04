@@ -4,13 +4,12 @@ import { asrDisplayText } from '../lib/showcaseTranscript'
 import type { HistoryAudioArchive } from '@simultrans/ui-shared/src/historyAudio'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ConsumerHistoryRecord, ConsumerHistoryUnit } from '../lib/consumerHistory'
-import { omniTargetLanguages } from '@simultrans/ui-shared/src/languageCapabilities'
 import '../styles/shared-session.css'
 import { FinishedSessionView } from '../components/FinishedSessionView'
 import { buildSharedSessionRows, finishedSessionDataFromRecord, type SharedSessionRow } from '../lib/finishedSessionData'
 import { canaryDesignEnabled } from '../lib/canaryDesign'
 import { historyShortTitle } from '../lib/historyTitle'
-import { chineseLanguageNames } from './MultilingualShowcasePage'
+import { chineseLanguageNames, languageNames } from './MultilingualShowcasePage'
 
 export { buildSharedSessionRows, type SharedSessionRow }
 
@@ -39,10 +38,7 @@ export type SharedSessionViewState =
 const languageLabels: Record<string, string> = {
   auto: '自动', zh: '中', en: '英', ja: '日', ko: '韩', de: '德', fr: '法', ru: '俄', pt: '葡',
   es: '西', it: '意', ar: '阿', id: '印', vi: '越', th: '泰', ms: '马', ur: '乌', tr: '土', sw: '斯',
-}
-const languageNames: Record<string, string> = {
-  auto: '自动识别',
-  ...Object.fromEntries(omniTargetLanguages.map(({ code, name }) => [code, name.replace(/\([^)]*\)$/, '')])),
+  sv: '瑞', nl: '荷', da: '丹', yue: '粤',
 }
 
 export const shareLanguageBadge = (code: string) => (
