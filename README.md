@@ -165,7 +165,7 @@ Configure only the capabilities you need:
 | Capability | Recommended service | Requirements | Purpose |
 |---|---|---|---|
 | Translation | [Luna public API](https://simultrans.lunalabs.cn/api-docs) | Luna API key | Live translated text and synthesized speech; a fixed voice, with cloning disabled by default. |
-| Optional translation provider | [Model Studio Qwen LiveTranslate](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime) | API key, workspace and region | German, Chinese and English input for single-speaker Web sessions. |
+| Optional translation provider | [Model Studio Qwen LiveTranslate](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime) | API key, workspace and region | Chinese, English, German, Spanish, Italian, Swedish, French, Dutch and Danish input for single-speaker Web sessions. |
 | Source transcription | [Model Studio `qwen3-asr-flash-realtime`](https://help.aliyun.com/zh/model-studio/real-time-speech-recognition-user-guide) | API key, workspace and region | Source captions alongside the Luna stream. |
 | Vector scoring | [Model Studio `text-embedding-v4`](https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api) | API key and full Embedding endpoint | A backend API for whole-utterance similarity scoring and developer extensions. |
 
@@ -188,7 +188,7 @@ DASHSCOPE_EMBEDDING_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/c
 
 Run the startup script again to apply the configuration. For the Luna Bearer connection, VAD defaults to off. Set `LUNA_ENABLE_VAD` and `LUNA_HOTWORDS` to configure VAD and structured terminology pairs. See [hotwords and VAD](docs/providers.md#热词与-vad). Without Model Studio ASR, Luna translated text and speech remain available, but source captions are unavailable. Accounts, costs, regions and concurrency limits are controlled by each provider. Each target language opens a separate upstream call and consumes quota.
 
-To translate from German in the Web workspace, set `ENABLE_BAILIAN_TRANSLATE=true` and restart. Open the single-speaker workspace, select **Qwen LiveTranslate** under **翻译服务** (Translation service) in settings if both providers are ready, then choose German as the input language. See [Model Studio setup](docs/providers.md#百炼).
+To use the extended input languages in the Web workspace, set `ENABLE_BAILIAN_TRANSLATE=true` and restart. Open the single-speaker workspace, select **Qwen LiveTranslate** under **翻译服务** (Translation service) in settings if both providers are ready, then choose an input language. See [Model Studio setup](docs/providers.md#百炼).
 
 The community UI pairs text by whole utterance or speaking turn. Embeddings score similarity; they do not provide validated sentence-level alignment. See [configuration and protocols](docs/providers.md) for more options. Keep your `.env` and credentials out of commits and public Issues.
 

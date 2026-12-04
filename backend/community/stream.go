@@ -33,7 +33,7 @@ var languages = map[string]bool{"zh": true, "en": true, "ja": true, "ko": true, 
 func sourceLanguagesForProvider(provider string) []string {
 	switch provider {
 	case "aliyun":
-		return []string{"zh", "en", "de"}
+		return []string{"zh", "en", "de", "es", "it", "sv", "fr", "nl", "da"}
 	case "demo", "luna":
 		return []string{"zh", "en"}
 	default:

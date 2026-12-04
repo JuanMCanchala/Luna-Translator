@@ -168,7 +168,7 @@ Windows PowerShell：
 |---|---|---|---|
 | 同传 | [Luna 公共 API](https://simultrans.lunalabs.cn/api-docs) | Luna API Key | 实时译文与合成语音；固定音色，默认不开启声音克隆。 |
 | 原文识别 | [百炼 `qwen3-asr-flash-realtime`](https://help.aliyun.com/zh/model-studio/real-time-speech-recognition-user-guide) | API Key、工作空间与地域 | 为 Luna 链路补充原文字幕。 |
-| 可选翻译服务 | [百炼 Qwen LiveTranslate](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime) | API Key、工作空间与地域 | Web 单人同传支持德语、中文和英语输入。 |
+| 可选翻译服务 | [百炼 Qwen LiveTranslate](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime) | API Key、工作空间与地域 | Web 单人同传支持中、英、德、西、意、瑞典、法、荷兰和丹麦语输入。 |
 | 向量评分 | [百炼 `text-embedding-v4`](https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api) | API Key 与 Embedding 完整接口地址 | 通过后端接口计算整段原译文相似度，供开发者调用与扩展。 |
 
 先复制配置示例（macOS / Linux 使用 `cp .env.example .env`；PowerShell 使用 `Copy-Item .env.example .env`），再编辑 `.env`：
@@ -190,7 +190,7 @@ DASHSCOPE_EMBEDDING_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/c
 
 重新运行启动脚本以应用配置。Luna Bearer 链路默认关闭 VAD，使用 `LUNA_ENABLE_VAD` 和 `LUNA_HOTWORDS` 可选配置 VAD 与术语词对。详见[热词与 VAD](docs/providers.md#热词与-vad)。未配置百炼 ASR 时，Luna 译文和译音仍可使用，原文字幕不可用。服务开通、费用、地域和并发限制由各提供方决定；多个目标语言会分别建立上游调用并占用额度。
 
-在 Web 使用德语输入时，将 `ENABLE_BAILIAN_TRANSLATE` 设为 `true` 并重启。打开单人同传，若两个翻译服务均就绪，在设置的「翻译服务」选择 **Qwen LiveTranslate**，再将原文语言设为德语。详见 [百炼配置](docs/providers.md#百炼)。
+在 Web 启用百炼的扩展输入语种时，将 `ENABLE_BAILIAN_TRANSLATE` 设为 `true` 并重启。打开单人同传，若两个翻译服务均就绪，在设置的「翻译服务」选择 **Qwen LiveTranslate**，再选择原文语言。详见 [百炼配置](docs/providers.md#百炼)。
 
 社区版按整段或每轮发言展示原译文。Embedding 提供向量评分，不能代替已验证的逐句对齐模型。更多参数和适配方式见 [模型配置与协议](docs/providers.md)。自己的 `.env` 和密钥应留在本机，不提交到仓库或公开 Issue。
 

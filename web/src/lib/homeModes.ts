@@ -1,4 +1,4 @@
-import { omniTargetLanguages } from '@simultrans/ui-shared/src/languageCapabilities'
+import { omniTargetLanguages, qwenSourceCodes } from '@simultrans/ui-shared/src/languageCapabilities'
 
 export type WebHomeMode = 'solo' | 'listen' | 'speak' | 'conversation' | 'meeting'
 export type WebSceneMode = 'listen' | 'speak' | 'conversation'
@@ -70,7 +70,7 @@ export type SceneLanguagePreferences = {
 }
 
 const sceneStoragePrefix = 'simultrans.homeScenePreferences.v1:'
-const sourceCodes = new Set(['auto', 'zh', 'en', 'ja', 'ko', 'de'])
+const sourceCodes = new Set(['auto', ...qwenSourceCodes])
 const targetCodes = new Set(omniTargetLanguages.map(language => language.code))
 
 function normalizeScenePreferences(scene: WebSceneMode, value: unknown): SceneLanguagePreferences {

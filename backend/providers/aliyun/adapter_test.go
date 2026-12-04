@@ -171,7 +171,6 @@ func TestEndpointUsesWorkspaceRegionAndModel(t *testing.T) {
 	}
 }
 
-
 func TestSessionUpdatePreservesGermanSourceLanguage(t *testing.T) {
 	payload := sessionUpdate(core.SessionConfig{SourceLanguage: "de", TargetLanguage: "en"})
 	session := payload["session"].(map[string]any)
@@ -182,5 +181,18 @@ func TestSessionUpdatePreservesGermanSourceLanguage(t *testing.T) {
 	}
 	if translation["language"] != "en" {
 		t.Fatalf("target language = %q, want en", translation["language"])
+	}
+}
+
+func TestSessionUpdatePreservesAdditionalEuropeanSources(t *testing.T) {
+	for _, language := range []string{"es", "it", "sv", "fr", "nl", "da"} {
+		t.Run(language, func(t *testing.T) {
+			payload := sessionUpdate(core.SessionConfig{SourceLanguage: language, TargetLanguage: "en"})
+			session := payload["session"].(map[string]any)
+			source := session["input_audio_transcription"].(map[string]string)
+			if source["language"] != language {
+				t.Fatalf("source language = %q, want %q", source["language"], language)
+			}
+		})
 	}
 }

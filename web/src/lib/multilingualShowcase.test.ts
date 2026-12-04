@@ -423,34 +423,35 @@ describe('multilingual showcase helpers', () => {
   })
 })
 
-describe('community German input', () => {
+describe('community European inputs', () => {
   const common = ['zh', 'en']
-  const german = [...common, 'de']
-  const aliyun = { id: 'aliyun', model: 'Qwen LiveTranslate', voiceClone: false, ready: true, sourceLanguages: german }
+  const european = ['de', 'es', 'it', 'sv', 'fr', 'nl', 'da']
+  const extended = [...common, ...european]
+  const aliyun = { id: 'aliyun', model: 'Qwen LiveTranslate', voiceClone: false, ready: true, sourceLanguages: extended }
   const luna = { ...aliyun, id: 'luna', sourceLanguages: common }
 
   it('uses the selected ready provider and falls back for older deployments', () => {
-    expect(showcaseSourceOptions(aliyun, common)).toEqual(german)
+    expect(showcaseSourceOptions(aliyun, common)).toEqual(extended)
     expect(showcaseSourceOptions(luna, common)).toEqual(common)
     expect(showcaseSourceOptions({ ...aliyun, ready: false }, common)).toEqual(common)
     expect(showcaseSourceOptions({ ...aliyun, sourceLanguages: undefined }, common)).toEqual(common)
     expect(showcaseSourceOptions(undefined, common)).toEqual(common)
   })
 
-  it('remembers German in single-speaker preferences and leaves duo input unchanged', () => {
+  it.each(european)('remembers %s in single-speaker preferences', sourceLanguage => {
     const storage = new Map<string, string>()
     vi.stubGlobal('localStorage', {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
     })
     try {
-      const preference = { sourceLanguage: 'de', targetLanguages: ['en'], primaryLanguage: 'en' }
+      const preference = { sourceLanguage, targetLanguages: ['en'], primaryLanguage: 'en' }
       writeShowcasePreferences({ solo: preference, duoLeft: preference, duoRight: preference })
-      expect(readShowcasePreferences().solo?.sourceLanguage).toBe('de')
+      expect(readShowcasePreferences().solo?.sourceLanguage).toBe(sourceLanguage)
       expect(readShowcasePreferences().duoLeft?.sourceLanguage).toBe('zh')
       expect(readShowcasePreferences().duoRight?.sourceLanguage).toBe('en')
       writeScenePreferences('listen', preference)
-      expect(readScenePreferences('listen').sourceLanguage).toBe('de')
+      expect(readScenePreferences('listen').sourceLanguage).toBe(sourceLanguage)
       writeScenePreferences('conversation', preference)
       expect(readScenePreferences('conversation').sourceLanguage).toBe('auto')
     } finally {

@@ -1,4 +1,4 @@
-import { omniTargetLanguages } from '@simultrans/ui-shared/src/languageCapabilities'
+import { omniTargetLanguages, qwenSourceCodes } from '@simultrans/ui-shared/src/languageCapabilities'
 import type { PublicProvider } from '@simultrans/ui-shared/src/lib/config'
 
 const storageKey = 'simultrans.showcasePreferences.v1'
@@ -34,7 +34,8 @@ function readLanguages(value: unknown, fallback = 'zh', solo = false): LanguageP
     : []
   if (!targetLanguages.length) return undefined
   return {
-    sourceLanguage: solo && candidate.sourceLanguage === 'de' ? 'de' : normalizeShowcaseSourceLanguage(candidate.sourceLanguage, fallback),
+    sourceLanguage: solo && candidate.sourceLanguage && qwenSourceCodes.has(candidate.sourceLanguage)
+      ? candidate.sourceLanguage : normalizeShowcaseSourceLanguage(candidate.sourceLanguage, fallback),
     targetLanguages,
     primaryLanguage: targetLanguages.includes(candidate.primaryLanguage || '') ? candidate.primaryLanguage! : targetLanguages[0],
   }

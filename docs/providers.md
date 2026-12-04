@@ -35,7 +35,7 @@ LUNA_HOTWORDS='[{"source":"西湖","target":"West Lake"}]'
 
 向量评分使用 `text-embedding-v4` 的 OpenAI 兼容 `/embeddings` 接口，由 `DASHSCOPE_EMBEDDING_URL` 指定完整地址。请求包含本次原文与译文两段文本。当前应用只返回**整段近似配对与余弦相似度**；这不是逐句对齐准确率保证，也不包含内部 Embedding 对齐模型。
 
-若需使用百炼 LiveTranslate 翻译，在 `.env` 设置 `DEMO_MODE=false`、`ENABLE_BAILIAN_TRANSLATE=true`，填写上述 API Key、工作空间和地域，再用启动脚本重建容器。Web 单人同传的「翻译服务」设置可在已配置的 Luna 与 **Qwen LiveTranslate** 间切换。只有百炼就绪时，Web 会自动选用百炼。选中百炼后，从原文语言菜单选「德语」，即可接收字幕与译音。切换到其他服务后会回到该服务支持的输入语言。模型权限与地区需在百炼工作空间中确认。[百炼官方语言说明](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime#supported-languages)
+若需使用百炼 LiveTranslate 翻译，在 `.env` 设置 `DEMO_MODE=false`、`ENABLE_BAILIAN_TRANSLATE=true`，填写上述 API Key、工作空间和地域，再用启动脚本重建容器。Web 单人同传的「翻译服务」设置可在已配置的 Luna 与 **Qwen LiveTranslate** 间切换。只有百炼就绪时，Web 会自动选用百炼。选中百炼后，从原文语言菜单选择中文、英语、德语、西班牙语、意大利语、瑞典语、法语、荷兰语或丹麦语。切换到其他服务后会回到该服务支持的输入语言。模型权限与地区需在百炼工作空间中确认。[百炼官方语言说明](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime#supported-languages)
 
 ## 浏览器到社区后端
 
@@ -44,7 +44,7 @@ LUNA_HOTWORDS='[{"source":"西湖","target":"West Lake"}]'
 3. 连接同源 `/ws/translate`，首个 JSON 为 `type=start`，包含上述票据、provider、sourceLanguage、targetLanguages。
 4. 发送 16 kHz 单声道 PCM16 二进制。结束发送 `type=stop`，继续接收字幕、音频和 `state=finished`。
 
-票据与 provider/sessionId 绑定，30 秒有效。已就绪服务在 `GET /api/config` 的 `providers[].sourceLanguages` 报告支持的输入语言。百炼为 `zh`、`en`、`de`，Luna 和模拟服务为 `zh`、`en`。顶层 `consumerSourceLanguages` 提供旧版客户端通用的中英文列表。单次最多 3 个不重复目标语言，每个部署最多同时接收 4 条连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发和额度可能更低。
+票据与 provider/sessionId 绑定，30 秒有效。已就绪服务在 `GET /api/config` 的 `providers[].sourceLanguages` 报告支持的输入语言。百炼为 `zh`、`en`、`de`、`es`、`it`、`sv`、`fr`、`nl`、`da`，Luna 和模拟服务为 `zh`、`en`。顶层 `consumerSourceLanguages` 提供旧版客户端通用的中英文列表。单次最多 3 个不重复目标语言，每个部署最多同时接收 4 条连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发和额度可能更低。
 
 模型未配置、鉴权失败、连接中断或超时时，应用返回错误；不会用模拟结果替代真实会话。`DEMO_MODE=true` 时只注册模拟服务，固定示例与提示音始终明确标注。
 

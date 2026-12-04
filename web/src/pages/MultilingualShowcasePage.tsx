@@ -369,9 +369,11 @@ const showcaseTargetLanguages = omniTargetLanguages.map(({ code }) => code)
 const languageLabels: Record<string, string> = {
   auto: '自动', zh: '中', en: '英', ja: '日', ko: '韩', de: '德', fr: '法', ru: '俄', pt: '葡',
   es: '西', it: '意', ar: '阿', id: '印', vi: '越', th: '泰', ms: '马', ur: '乌', tr: '土', sw: '斯',
+  sv: '瑞', nl: '荷', da: '丹',
 }
 export const languageNames: Record<string, string> = {
   auto: '自动识别',
+  sv: 'Svenska', nl: 'Nederlands', da: 'Dansk',
   ...Object.fromEntries(omniTargetLanguages.map(({ code, name }) => [code, name.replace(/\([^)]*\)$/, '')])),
 }
 /** 结束页概要用的 mm:ss（超过一小时显示 h:mm:ss）。 */
@@ -389,6 +391,7 @@ export const chineseLanguageNames: Record<string, string> = {
   ...Object.fromEntries(omniTargetLanguages.map(({ code, name }) => [code, /\(([^)]*)\)$/.exec(name)?.[1] || name])),
   zh: '中文', en: '英语', ja: '日语', ko: '韩语', de: '德语', fr: '法语', ru: '俄语', pt: '葡萄牙语', es: '西班牙语',
   it: '意大利语', ar: '阿拉伯语', id: '印尼语', vi: '越南语', th: '泰语', ms: '马来语', ur: '乌尔都语', tr: '土耳其语', sw: '斯瓦希里语',
+  sv: '瑞典语', nl: '荷兰语', da: '丹麦语',
 }
 /** Canary 的语言名一律用中文（阿拉伯语、泰语）；其他环境保持母语名。 */
 export const displayLanguageName = (language: string, chinese: boolean) => (

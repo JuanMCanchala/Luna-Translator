@@ -23,7 +23,7 @@ func TestPublicConfigProviderSourceLanguages(t *testing.T) {
 	}{
 		{name: "disabled", enabled: "false"},
 		{name: "unconfigured", enabled: "true"},
-		{name: "ready", enabled: "true", key: "fixture", want: []string{"zh", "en", "de"}},
+		{name: "ready", enabled: "true", key: "fixture", want: []string{"zh", "en", "de", "es", "it", "sv", "fr", "nl", "da"}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Setenv("ENABLE_BAILIAN_TRANSLATE", test.enabled)
