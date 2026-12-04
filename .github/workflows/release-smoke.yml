@@ -88,7 +88,7 @@ jobs:
                 page.on('pageerror', error => errors.push(error.message))
                 const response = await page.goto(path)
                 expect(response.status()).toBe(200)
-                await expect(page).toHaveTitle(/Luna Translator/)
+                await expect(page).toHaveTitle(/^Luna (Translator|同传)/)
                 await page.getByLabel('部署密码', {exact: true}).fill(process.env.LUNA_SMOKE_PASSWORD)
                 await page.getByRole('button', {name: '进入工作区', exact: true}).click()
                 return page
