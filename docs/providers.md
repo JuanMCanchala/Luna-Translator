@@ -44,7 +44,7 @@ LUNA_HOTWORDS='[{"source":"西湖","target":"West Lake"}]'
 3. 连接同源 `/ws/translate`，首个 JSON 为 `type=start`，包含上述票据、provider、sourceLanguage、targetLanguages。
 4. 发送 16 kHz 单声道 PCM16 二进制。结束发送 `type=stop`，继续接收字幕、音频和 `state=finished`。
 
-票据与 provider/sessionId 绑定，30 秒有效。已就绪服务在 `GET /api/config` 的 `providers[].sourceLanguages` 报告支持的输入语言。百炼为 `zh`、`en`、`de`、`es`、`it`、`sv`、`fr`、`nl`、`da`，Luna 和模拟服务为 `zh`、`en`。顶层 `consumerSourceLanguages` 提供旧版客户端通用的中英文列表。单次最多 3 个不重复目标语言，每个部署最多同时接收 4 条连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发和额度可能更低。
+票据与 provider/sessionId 绑定，30 秒有效。已就绪服务在 `GET /api/config` 的 `providers[].sourceLanguages` 报告支持的输入语言。百炼为 `zh`、`en`、`de`、`es`、`it`、`sv`、`fr`、`nl`、`da`，Luna 和模拟服务为 `zh`、`en`。顶层 `consumerSourceLanguages` 提供旧版客户端通用的中英文列表。单次最多 3 个不重复目标语言，每个部署最多同时接收 4 条连接，每条最多 30 分钟，每方向音频内存上限 64 MiB。上游提供方的并发和额度可能更低。百炼模型的语言能力以[官方 Qwen3.5 LiveTranslate 文档](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime)为准。
 
 同一服务商的 `targetLanguages` 报告可选的目标语言，`audioTargetLanguages` 报告其中带译音的语种。Web 单人同传在 Luna 服务就绪时开放粤语（`yue`）字幕和译音，已保存会话的粤语音轨可通过 `output-yue` 回放。百炼的斯瓦希里语（`sw`）使用仅字幕模式。顶层 `consumerTargetLanguages` 继续给旧客户端提供通用的语种列表。
 

@@ -366,6 +366,25 @@ func TestComposedStreamWaitsForFinalASR(t *testing.T) {
 	}
 }
 
+func TestSourceLanguagesForProvider(t *testing.T) {
+	cases := []struct {
+		provider string
+		want     []string
+	}{
+		{"aliyun", []string{"zh", "en", "de", "es", "it", "sv", "fr", "nl", "da"}},
+		{"luna", []string{"zh", "en"}},
+		{"demo", []string{"zh", "en"}},
+		{"unknown", nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.provider, func(t *testing.T) {
+			if got := sourceLanguagesForProvider(tc.provider); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("sourceLanguagesForProvider(%q) = %#v, want %#v", tc.provider, got, tc.want)
+			}
+		})
+	}
+}
+
 type networkFailureProvider struct{}
 
 func (networkFailureProvider) Name() string { return "network-test" }

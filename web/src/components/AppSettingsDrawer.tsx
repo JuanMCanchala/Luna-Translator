@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { useBoundedDialog } from '../hooks/useBoundedDialog'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 import '../styles/app-settings-drawer.css'
 
 type AppSettingsDrawerProps = {
@@ -21,6 +22,7 @@ export function AppSettingsDrawer({
   id, title, open, onClose, placement = 'right', containerSelector = '.realtime-showcase-device',
   dialogRef, contentRef, bodyClassName, mountWhenClosed = false, children,
 }: AppSettingsDrawerProps) {
+  const { translate } = useAppLanguage()
   const ownDialog = useRef<HTMLDialogElement>(null)
   const ownContent = useRef<HTMLDivElement>(null)
   const dialog = dialogRef ?? ownDialog
@@ -87,7 +89,7 @@ export function AppSettingsDrawer({
     <div className="app-settings-drawer-panel">
       <header className="app-settings-drawer-heading">
         <h2 id={`${id}-title`}>{title}</h2>
-        <button type="button" aria-label="关闭更多设置" onClick={dismiss}>×</button>
+        <button type="button" aria-label={translate('关闭更多设置')} onClick={dismiss}>×</button>
       </header>
       <div ref={content} className={`app-settings-drawer-body${bodyClassName ? ` ${bodyClassName}` : ''}`}>
         {(open || mountWhenClosed) && children}

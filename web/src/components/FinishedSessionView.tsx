@@ -26,6 +26,7 @@ import { SessionAudioDownloads } from './SessionAudioDownloads'
 import { SessionShareDialog } from './SessionShareDialog'
 import { ShowcaseConfirmDialog } from './ShowcaseConfirmDialog'
 import { SentencePlaybackIcon } from './SentencePlaybackIcon'
+import LocalizedText from './LocalizedText'
 import { ShowcaseTypewriterText } from './ShowcaseTypewriterText'
 import type { DuoShowcaseBubble, MultilingualShowcaseRow } from '../lib/multilingualShowcase'
 import type { HistoryAudioArchive } from '@simultrans/ui-shared/src/historyAudio'
@@ -306,7 +307,7 @@ function MeetingFinished({ rows, summary, frameProps, extra, footer, publicShare
               </article>
             </div>
           ))}
-          {rows.length === 0 && <p className="showcase-finished-empty-title">本次没有识别到语音</p>}
+          {rows.length === 0 && <p className="showcase-finished-empty-title"><LocalizedText source="本次没有识别到语音" /></p>}
           {extra && <div className="showcase-finished-extras">{extra}</div>}
         </div>
       </div>
@@ -379,7 +380,7 @@ function SoloFinished({ data, playback, summary, frameProps, extra, footer, read
               />
             )
           })}
-          {rows.length === 0 && <p className="showcase-finished-empty-title">本次没有识别到语音</p>}
+          {rows.length === 0 && <p className="showcase-finished-empty-title"><LocalizedText source="本次没有识别到语音" /></p>}
           {extra && <div className="showcase-finished-extras">{extra}</div>}
         </div>
       </div>
@@ -480,7 +481,7 @@ function DuoFinished({ data, playback, summary, frameProps, extra, footer, readO
               && !bubbles.some(bubble => bubble.side === side && bubble.translations[language]?.trim())
               ? <p key={side} className="realtime-showcase-listening">{side === 'a' ? '甲' : '乙'}：该记录未保存{chineseLanguageNames[language] || language}的完整译文分段。</p> : null
           })}
-          {!data.bubbles?.length && !data.unassignedRows?.length && <p className="showcase-finished-empty-title">本次没有识别到语音</p>}
+          {!data.bubbles?.length && !data.unassignedRows?.length && <p className="showcase-finished-empty-title"><LocalizedText source="本次没有识别到语音" /></p>}
           {extra && <div className="showcase-finished-extras">{extra}</div>}
         </div>
       </div>

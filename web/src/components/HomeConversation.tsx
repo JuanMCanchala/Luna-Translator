@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MultilingualShowcaseRow } from '../lib/multilingualShowcase'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 import '../styles/home-conversation.css'
 import type { TranscriptDisplayMode } from '../lib/transcriptDisplay'
 
@@ -25,6 +26,7 @@ export function ConversationLanguageControls({
   disabled?: boolean
   onChange: (languages: ConversationLanguages) => void
 }) {
+  const { translate } = useAppLanguage()
   const choose = (index: 0 | 1, code: string) => {
     if (disabled || !languages.some(language => language.code === code) || code === selected[index === 0 ? 1 : 0]) return
     onChange(index === 0 ? [code, selected[1]] : [selected[0], code])
@@ -32,13 +34,13 @@ export function ConversationLanguageControls({
 
   return (
     <fieldset className="home-conversation-languages" disabled={disabled}>
-      <legend>面对面，选择两种语言</legend>
+      <legend>{translate('面对面，选择两种语言')}</legend>
       <div className="home-conversation-language-pair">
         {([0, 1] as const).map((index) => (
           <label key={index} className="home-conversation-language-choice">
-            <span>{index === 0 ? '上方语言' : '下方语言'}</span>
+            <span>{translate(index === 0 ? '上方语言' : '下方语言')}</span>
             <select
-              aria-label={index === 0 ? '上方语言' : '下方语言'}
+              aria-label={translate(index === 0 ? '上方语言' : '下方语言')}
               value={selected[index]}
               onChange={event => choose(index, event.target.value)}
             >
@@ -48,7 +50,7 @@ export function ConversationLanguageControls({
                   value={language.code}
                   disabled={language.code === selected[index === 0 ? 1 : 0]}
                 >
-                  {language.native}
+                  {translate(language.native)}
                 </option>
               ))}
             </select>
@@ -57,13 +59,13 @@ export function ConversationLanguageControls({
         <button
           type="button"
           className="home-conversation-swap"
-          aria-label="交换上下语言"
+          aria-label={translate('交换上下语言')}
           onClick={() => { if (!disabled) onChange([selected[1], selected[0]]) }}
         >
           <span aria-hidden="true">⇄</span>
         </button>
       </div>
-      <p>共用一支麦克风，轮流说话；录音前可更换语言。</p>
+      <p>{translate('共用一支麦克风，轮流说话；录音前可更换语言。')}</p>
     </fieldset>
   )
 }
@@ -85,8 +87,9 @@ export function ConversationTranscript({
   speakingControls?: boolean
   disabled?: boolean
 }) {
+  const { translate } = useAppLanguage()
   return (
-    <div className="home-conversation-transcript" aria-label="双语对话字幕">
+    <div className="home-conversation-transcript" aria-label={translate('双语对话字幕')}>
       {(['top', 'bottom'] as const).map((side, index) => (
         <ConversationPanel
           key={side}
@@ -114,6 +117,7 @@ function ConversationPanel({ side, language, rows, active, onActivate, displayMo
   speakingControls?: boolean
   disabled?: boolean
 }) {
+  const { translate } = useAppLanguage()
   const [rotated, setRotated] = useState(side === 'top')
   const scrollRef = useRef<HTMLDivElement>(null)
   const followRef = useRef(true)
@@ -137,21 +141,21 @@ function ConversationPanel({ side, language, rows, active, onActivate, displayMo
         <header className="home-conversation-panel-header">
           <button type="button" onClick={onActivate} disabled={disabled} aria-pressed={active} aria-label={speakingControls ? `切换到${side === 'top' ? '上方' : '下方'}屏幕发言` : `选择${label.name}语言提示`}>
             <span lang={language}>{label.native}</span>
-            <small>{speakingControls ? active ? '当前发言方' : '点击切换发言' : active ? '当前语言提示' : '点击选择语言提示'}</small>
+            <small>{translate(speakingControls ? active ? '当前发言方' : '点击切换发言' : active ? '当前语言提示' : '点击选择语言提示')}</small>
           </button>
         </header>
         <div
           className="home-conversation-panel-scroll"
           ref={scrollRef}
           tabIndex={0}
-          aria-label={`${label.name}字幕记录`}
+          aria-label={`${translate(label.name)}字幕记录`}
           onScroll={(event) => {
             const target = event.currentTarget
             followRef.current = target.scrollHeight - target.scrollTop - target.clientHeight < 32
           }}
         >
           {visibleRows.length === 0 ? (
-            <p className="home-conversation-empty">开始说话，字幕会显示在这里。</p>
+            <p className="home-conversation-empty">{translate('开始说话，字幕会显示在这里。')}</p>
           ) : visibleRows.map((row, index) => {
             const translation = row.translations[language]?.trim() ?? ''
             const source = row.source.trim()
@@ -159,15 +163,15 @@ function ConversationPanel({ side, language, rows, active, onActivate, displayMo
             return (
               <article key={row.id} className={`home-conversation-row${index === visibleRows.length - 1 ? ' is-latest' : ''}`}>
                 {displayMode !== 'translation' && source && !sameText && (
-                  <p className="home-conversation-original" lang={row.sourceLanguage}><span>{label.original}</span>{row.source}</p>
+                  <p className="home-conversation-original" lang={row.sourceLanguage}><span>{translate(label.original)}</span>{row.source}</p>
                 )}
                 {displayMode !== 'source' && (translation || sameText) ? (
                   <p className="home-conversation-translation" lang={language}>
-                    <span>{sameText ? label.original : label.translated}</span>
+                    <span>{translate(sameText ? label.original : label.translated)}</span>
                     {sameText ? row.source : row.translations[language]}
                   </p>
                 ) : displayMode !== 'source' ? (
-                  <p className="home-conversation-pending">等待{label.name}译文…</p>
+                  <p className="home-conversation-pending">{translate('等待')}{translate(label.name)}{translate('译文…')}</p>
                 ) : null}
                 {displayMode === 'source' && sameText && <p className="home-conversation-original" lang={row.sourceLanguage}>{source}</p>}
               </article>
@@ -182,7 +186,7 @@ function ConversationPanel({ side, language, rows, active, onActivate, displayMo
         aria-pressed={rotated}
         onClick={() => setRotated(current => !current)}
       >
-        <span aria-hidden="true">↻</span><span>转向</span>
+        <span aria-hidden="true">↻</span><span>{translate('转向')}</span>
       </button>
     </section>
   )

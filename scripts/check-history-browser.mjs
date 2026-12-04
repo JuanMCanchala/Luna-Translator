@@ -26,7 +26,7 @@ const records = Array.from({ length: 24 }, (_, index) => {
 
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    const page = await browser.newPage({ baseURL, viewport })
+    const page = await browser.newPage({ baseURL, viewport, locale: 'zh-CN' })
     await page.addInitScript(() => {
       localStorage.setItem('consumer_access_token', 'history-browser-fixture')
     })
@@ -47,6 +47,15 @@ try {
     const getScroll = () => page.evaluate(() => Math.max(window.scrollY, document.querySelector('.consumer-page-scroll')?.scrollTop || 0))
     await page.goto('/history')
     const olderRecord = page.getByRole('link', { name: /同传测试记录 21/ })
+    const locale = page.getByRole('combobox', { name: '界面语言' })
+    await locale.selectOption('de')
+    await expect(page.getByRole('heading', { name: 'Verlauf', exact: true })).toBeVisible()
+    await expect(olderRecord).toContainText('同传测试记录 21')
+    await page.getByRole('combobox', { name: 'Oberflächensprache' }).selectOption('en')
+    await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: 'History', exact: true })).toBeVisible()
+    await page.getByRole('combobox', { name: 'Interface language' }).selectOption('zh-CN')
     await olderRecord.scrollIntoViewIfNeeded()
     const previousScroll = await getScroll()
     expect(previousScroll).toBeGreaterThan(500)

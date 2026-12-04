@@ -127,6 +127,7 @@ import { HomeMeetingScanner } from '../components/HomeMeetingScanner'
 import { readShowcaseTextSize } from '../lib/showcaseAppearance'
 import { canaryAIPrivacyGate } from '../lib/aiConsent'
 import { ShowcaseLanguagePicker } from '../components/ShowcaseLanguagePicker'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 
 type ShowcaseMode = 'solo' | 'duo'
 type DuoMicrophoneMode = 'separate' | 'stereo'
@@ -854,25 +855,33 @@ export function LanguageDirectionSelect({ side, sourceLanguage, sourceOptions, t
   selected: string[]; maxTargets?: number; allowedTargets: Set<string>; disabled: boolean; open: 'source' | 'target' | null;
   onOpenChange: (open: 'source' | 'target' | null) => void; onSourceChange: (language: string) => void; onToggle: (language: string) => void
 }) {
+  const { language, translate } = useAppLanguage()
   const canary = !side
+  const localizedNames = language !== 'zh-CN' && typeof Intl.DisplayNames === 'function'
+    ? new Intl.DisplayNames(language, { type: 'language', fallback: 'none' })
+    : undefined
+  const optionName = (code: string) => {
+    const name = /^[a-z]{2,3}$/.test(code) ? localizedNames?.of(code) : undefined
+    return name || displayLanguageName(code, canary)
+  }
   const targetMenu = targetOptions.map(code => {
-    const language = displayLanguageName(code, canary)
-    const mode = audioTargetLanguages && (audioTargetLanguages.includes(code) ? '字幕＋译音' : '仅字幕')
-    const name = mode ? `${language} · ${mode}` : language
+    const name = optionName(code)
+    const mode = audioTargetLanguages && translate(audioTargetLanguages.includes(code) ? '字幕＋译音' : '仅字幕')
+    const description = mode ? `${name} · ${mode}` : name
     return {
-      code, label: languageLabels[code] || code.toUpperCase(), name, ariaLabel: name,
+      code, label: languageLabels[code] || code.toUpperCase(), name: description, ariaLabel: description,
       disabled: disabled || code === sourceLanguage || !allowedTargets.has(code) || (maxTargets > 1 && !selected.includes(code) && selected.length >= maxTargets),
     }
   })
   return <div className={`showcase-duo-language-select${side ? '' : ' showcase-duo-language-select--solo'}${open !== null ? ' is-open' : ''}`}>
     {side && <span className="showcase-duo-language-side">{side}</span>}
-    <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输入语言` : '输入语言'} value={[sourceLanguage]} variant="source" canary={canary}
-      options={sourceOptions.map(code => ({ code, label: languageLabels[code] || code, name: displayLanguageName(code, canary), disabled }))}
+    <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输入语言` : translate('输入语言')} value={[sourceLanguage]} variant="source" canary={canary}
+      options={sourceOptions.map(code => ({ code, label: languageLabels[code] || code, name: optionName(code), disabled }))}
       disabled={disabled} open={open === 'source'} onOpenChange={value => onOpenChange(value ? 'source' : null)} onSelect={onSourceChange} />
     <span className="showcase-language-direction" aria-hidden="true">{canary ? <img src="/showcase/canary-figma/language-direction.svg" alt="" /> : '→'}</span>
-    <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输出语言` : '输出语言'} value={selected} variant="target" canary={canary} multiple={maxTargets > 1}
+    <ShowcaseLanguagePicker ariaLabel={side ? `${side}的输出语言` : translate('输出语言')} value={selected} variant="target" canary={canary} multiple={maxTargets > 1}
       options={targetMenu}
-      hint={maxTargets > 1 ? <p className="realtime-showcase-settings-note">最多选择 {maxTargets} 种输出语言</p> : undefined}
+      hint={maxTargets > 1 ? <p className="realtime-showcase-settings-note">{translate('最多选择 {count} 种输出语言').replace('{count}', String(maxTargets))}</p> : undefined}
       disabled={disabled} open={open === 'target'} onOpenChange={value => onOpenChange(value ? 'target' : null)} onSelect={onToggle} />
   </div>
 }
@@ -908,7 +917,8 @@ function useConsumerQuotaRefresh(
 
 // Figma 727:4909 设置面板字段行：标签 86 宽 + 控件占满，行高 36。
 function PanelRow({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return <div className="realtime-showcase-setting-select showcase-panel-row"><span>{label}</span>{children}</div>
+  const { translate } = useAppLanguage()
+  return <div className="realtime-showcase-setting-select showcase-panel-row"><span>{typeof label === 'string' ? translate(label) : label}</span>{children}</div>
 }
 
 // 固定选项只读展示，不显示下拉箭头。
@@ -929,14 +939,15 @@ function PanelToggleRow({ title, description, ariaLabel, checked, disabled, onTo
   disabled: boolean
   onToggle: () => void
 }) {
+  const { translate } = useAppLanguage()
   return (
     <div className="realtime-showcase-setting-row showcase-panel-toggle">
-      <span><strong>{title}</strong><small>{description}</small></span>
+      <span><strong>{translate(title)}</strong><small>{translate(description)}</small></span>
       <button
         type="button"
         role="switch"
         className={`realtime-showcase-switch${checked ? ' is-on' : ''}`}
-        aria-label={ariaLabel}
+        aria-label={translate(ariaLabel)}
         aria-checked={checked}
         disabled={disabled}
         onClick={onToggle}
@@ -946,21 +957,22 @@ function PanelToggleRow({ title, description, ariaLabel, checked, disabled, onTo
 }
 
 // 「今日剩余 77 分钟」：数字按稿用 Songti Black 品牌绿，文本内容保持不变。
-function consumerQuotaNode(quota: ConsumerQuota): ReactNode {
+function consumerQuotaNode(quota: ConsumerQuota, translate: (source: string) => string): ReactNode {
   if (quota.unlimited) return consumerQuotaLabel(quota)
-  return <>今日剩余 <b>{Math.max(0, Math.floor(quota.remainingMinutes))}</b> 分钟</>
+  return <>{translate('今日剩余')}<b>{Math.max(0, Math.floor(quota.remainingMinutes))}</b> {translate('分钟')}</>
 }
 
 // 主页菜单保留额度、历史和设置入口；协议与退出登录归独立设置页。
 // Figma 727:4921 页脚：额度 + 查看历史记录同行，分割线，通栏「设置」胶囊。
 export function ConsumerAccountSettings({ loggedIn, guest = false, quota, historyVisible, onBeforeHistory }: { loggedIn: boolean; guest?: boolean; quota: ConsumerQuota | null; historyVisible: boolean; onBeforeHistory: () => void }) {
+  const { translate } = useAppLanguage()
   if ((!loggedIn && !guest) || (!guest && !quota && !historyVisible)) return null
   const settingsEntry = historyVisible && window.location.pathname === '/' && !canaryDesignEnabled()
   return (
     <div className="showcase-panel-footer">
       <div className="showcase-account-row">
-        {quota ? <p className="realtime-showcase-settings-note showcase-quota-note">{consumerQuotaNode(quota)}</p>
-          : guest ? <p className="realtime-showcase-settings-note showcase-quota-note">剩余时间暂不可用</p> : <span />}
+        {quota ? <p className="realtime-showcase-settings-note showcase-quota-note">{consumerQuotaNode(quota, translate)}</p>
+          : guest ? <p className="realtime-showcase-settings-note showcase-quota-note">{translate('剩余时间暂不可用')}</p> : <span />}
         {historyVisible && (
           <a
             className="showcase-history-link"
@@ -971,12 +983,12 @@ export function ConsumerAccountSettings({ loggedIn, guest = false, quota, histor
               if (!guest) onBeforeHistory()
               try { sessionStorage.setItem('simultrans.consumerHistoryReturn', `${window.location.pathname}${window.location.search}`) } catch { /* Navigation still works without sessionStorage. */ }
             }}
-          >{guest ? '历史记录（登录后查看）' : '查看历史记录'}</a>
+          >{translate(guest ? '历史记录（登录后查看）' : '查看历史记录')}</a>
         )}
       </div>
       {settingsEntry && <>
         <hr className="showcase-panel-divider" />
-        <a className="showcase-settings-entry" href="/settings" onClick={onBeforeHistory}>设置</a>
+        <a className="showcase-settings-entry" href="/settings" onClick={onBeforeHistory}>{translate('设置')}</a>
       </>}
     </div>
   )
@@ -1422,6 +1434,7 @@ export function ShowcaseFrame({
   scene?: WebSceneMode
   children: ReactNode
 }) {
+  const { translate } = useAppLanguage()
   const canaryUi = canaryDesignEnabled()
   const communityLayout = mode === 'solo' && !guest
   const canaryDrawer = communityLayout && (!scene || scene === 'conversation')
@@ -1677,11 +1690,11 @@ export function ShowcaseFrame({
               <div className="showcase-mode-switch" aria-label="同传模式">
                 <button type="button" disabled={busy} className={mode === 'solo' ? 'is-active' : ''} onClick={() => onModeChange('solo')}>
                   <span className="showcase-mode-icon showcase-mode-icon--solo" aria-hidden="true" />
-                  <span>单麦同传</span>
+                  <span>{translate('单麦同传')}</span>
                 </button>
                 {duoEntryAllowed && <button type="button" disabled={busy} className={mode === 'duo' ? 'is-active' : ''} onClick={() => onModeChange('duo')}>
                   <span className="showcase-mode-icon showcase-mode-icon--duo" aria-hidden="true" />
-                  <span>{SESSION_MODE_LABELS.duo}</span>
+                  <span>{translate(SESSION_MODE_LABELS.duo)}</span>
                 </button>}
               </div>
             )}
@@ -1689,7 +1702,7 @@ export function ShowcaseFrame({
               <button
                 type="button"
                 className={`realtime-showcase-menu${settingsOpen ? ' is-open' : ''}`}
-                aria-label="更多设置"
+                aria-label={translate('更多设置')}
                 aria-expanded={settingsOpen}
                 aria-haspopup={canaryDrawer ? 'dialog' : undefined}
                 aria-controls={canaryDrawer ? settingsId : undefined}
@@ -1697,10 +1710,10 @@ export function ShowcaseFrame({
               >
                 <img src="/showcase/menu.svg" alt="" aria-hidden="true" />
               </button>
-              {canaryDrawer ? <AppSettingsDrawer id={settingsId} placement="bottom" title={scene === 'conversation' ? '对话模式设置' : '快速开始模式设置'} open={settingsOpen} onClose={closeModeSettings} contentRef={settingsContentRef}>
+              {canaryDrawer ? <AppSettingsDrawer id={settingsId} placement="bottom" title={translate(scene === 'conversation' ? '对话模式设置' : '快速开始模式设置')} open={settingsOpen} onClose={closeModeSettings} contentRef={settingsContentRef}>
                 {settings}
-                {liveSnapshot && <><button type="button" className="live-share-menu" disabled={sharing.busy} onClick={() => { closeModeSettings(); void openInvitation() }}>{sharing.busy ? '正在生成…' : sharing.stopped ? '查看分享记录' : '分享实时同传'}</button>{sharing.error && <p className="live-share-menu-error" role="status">{sharing.error}</p>}</>}
-              </AppSettingsDrawer> : settingsOpen && <aside className="realtime-showcase-settings showcase-multilingual-settings">{settings}{liveSnapshot && <><button type="button" className="live-share-menu" disabled={sharing.busy} onClick={() => { void openInvitation() }}>{sharing.busy ? '正在生成…' : sharing.stopped ? '查看分享记录' : '分享实时同传'}</button>{sharing.error && <p className="live-share-menu-error" role="status">{sharing.error}</p>}</>}</aside>}
+                {liveSnapshot && <><button type="button" className="live-share-menu" disabled={sharing.busy} onClick={() => { closeModeSettings(); void openInvitation() }}>{sharing.busy ? translate('正在生成…') : sharing.stopped ? translate('查看分享记录') : translate('分享实时同传')}</button>{sharing.error && <p className="live-share-menu-error" role="status">{sharing.error}</p>}</>}
+              </AppSettingsDrawer> : settingsOpen && <aside className="realtime-showcase-settings showcase-multilingual-settings">{settings}{liveSnapshot && <><button type="button" className="live-share-menu" disabled={sharing.busy} onClick={() => { void openInvitation() }}>{sharing.busy ? translate('正在生成…') : sharing.stopped ? translate('查看分享记录') : translate('分享实时同传')}</button>{sharing.error && <p className="live-share-menu-error" role="status">{sharing.error}</p>}</>}</aside>}
             </div>
           </div>}
         </header>
@@ -1709,9 +1722,9 @@ export function ShowcaseFrame({
 
         {canaryUi && shareConfirmationOpen && <LiveShareConfirmation onResult={accepted => { setShareConfirmationOpen(false); if (accepted) void openInvitation(shareView, true) }} />}
         <SessionShareDialog canary={canaryUi} initialView={canaryUi && scene === 'speak' ? shareView : undefined} link={shareDialogOpen ? sharing.link : undefined} live={!sharing.stopped && liveStatus !== 'ended'} onClose={() => setShareDialogOpen(false)} onFinish={() => { void sharing.finish() }} />
-        {invitationVisible && <div className="speak-invitation-heading">声音分享</div>}
+        {invitationVisible && <div className="speak-invitation-heading">{translate('声音分享')}</div>}
         {invitationVisible && <div ref={invitationRef} className="speak-invitation-slot"><SpeakInvitationBar shared={Boolean(sharing.link)} stopped={sharing.stopped || liveStatus === 'ended'} busy={sharing.busy} error={sharing.error} onSelect={method => { void openInvitation(method) }} /></div>}
-        {!invitationVisible && scene === 'speak' && liveSnapshot && status === 'recording' && <div className="showcase-scene-share"><button type="button" disabled={sharing.busy} onClick={() => { void openInvitation() }}>邀请听众</button>{sharing.error && <span role="status">{sharing.error}</span>}</div>}
+        {!invitationVisible && scene === 'speak' && liveSnapshot && status === 'recording' && <div className="showcase-scene-share"><button type="button" disabled={sharing.busy} onClick={() => { void openInvitation() }}>{translate('邀请听众')}</button>{sharing.error && <span role="status">{sharing.error}</span>}</div>}
         {!soloWelcome && (!communityLayout || finished) && toolbar}
 
         {communityLayout && welcome ? <>
@@ -1719,11 +1732,11 @@ export function ShowcaseFrame({
           <div className="canary-home-empty">
             {scene === 'conversation' ? <div className="community-conversation-intro">
               <h2>{welcomeTitle}</h2><p>{welcomeSubtitle}</p>
-            </div> : <p>点击按钮开始同传</p>}
+          </div> : <p>{translate('点击按钮开始同传')}</p>}
           </div>
         </> : welcome ? (
           <div className="realtime-showcase-welcome-copy showcase-multilingual-welcome">
-            <p>欢迎体验<em>同声传译</em></p>
+            <p>{translate('欢迎体验')}<em>{translate('同声传译')}</em></p>
             <strong>{welcomeTitle}</strong>
             <span>{welcomeSubtitle}</span>
             {soloWelcome && <div className="showcase-home-language">{toolbar}</div>}
@@ -1778,54 +1791,54 @@ export function ShowcaseFrame({
         {communityLayout && welcome ? <div className="canary-home-dock">
           {homeModes}
           <button className="canary-quick-start" type="button" disabled={controlDisabled} onClick={onControl}>
-            <img src="/showcase/canary-figma/quick-start.png" alt="" /><span>{scene ? startLabel : '快速开始'}</span>
+            <img src="/showcase/canary-figma/quick-start.png" alt="" /><span>{translate(scene ? startLabel : '快速开始')}</span>
           </button>
         </div> : communityLayout && status === 'recording' && scene !== 'conversation' ? (
-          <div className={`canary-session-dock${dockLanguages.length ? ' canary-session-dock--with-languages' : ''}`} role="group" aria-label="同传控制">
+          <div className={`canary-session-dock${dockLanguages.length ? ' canary-session-dock--with-languages' : ''}`} role="group" aria-label={translate('同传控制')}>
             {dockLanguages}
             <div className="canary-audio-controls">
-              <button type="button" className={`canary-speaker-control ${muted ? 'is-off' : 'is-on'}`} aria-label={muted ? '取消静音' : '静音'} aria-pressed={muted} onClick={onMute}>
+              <button type="button" className={`canary-speaker-control ${muted ? 'is-off' : 'is-on'}`} aria-label={translate(muted ? '取消静音' : '静音')} aria-pressed={muted} onClick={onMute}>
                 {muted ? <img src="/showcase/canary-figma/speaker-off.svg" alt="" /> : <svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h4l5-4v14l-5-4H3Z" />{muted ? <path d="m17 7 6 6m0-6-6 6" /> : <><path d="M16 6q5 4 0 8" /><path d="M20 3q7 7 0 14" /></>}</svg>}
               </button>
               <span aria-hidden="true" />
-              <button type="button" aria-label="字幕旋转90度" onClick={() => setCaptionRotation(value => (value + 90) % 360)}><img src="/showcase/canary-figma/session-rotate.svg" alt="" /></button>
+              <button type="button" aria-label={translate('字幕旋转90度')} onClick={() => setCaptionRotation(value => (value + 90) % 360)}><img src="/showcase/canary-figma/session-rotate.svg" alt="" /></button>
             </div>
             <button type="button" className="canary-pause-control" disabled={pauseDisabled} aria-label={paused ? '继续' : '暂停'} aria-pressed={paused} onClick={onPause}>
               <img className="canary-pause-icon" src={paused ? '/showcase/play.svg' : '/showcase/canary-figma/pause.svg'} alt="" />
               <time>{[Math.floor(sessionElapsed / 3600), Math.floor(sessionElapsed / 60) % 60, sessionElapsed % 60].map(value => String(value).padStart(2, '0')).join(':')}</time>
             </button>
-            <button type="button" className="canary-finish-control" aria-label="完成" onClick={onComplete}><img src="/showcase/canary-figma/finish.svg" alt="" /></button>
+            <button type="button" className="canary-finish-control" aria-label={translate('完成')} onClick={onComplete}><img src="/showcase/canary-figma/finish.svg" alt="" /></button>
           </div>
         ) : finished ? null : status === 'recording' ? (
-          <div className="showcase-session-actions" role="group" aria-label="同传控制">
+          <div className="showcase-session-actions" role="group" aria-label={translate('同传控制')}>
             <button
               type="button"
               className={`showcase-session-action${muted ? ' is-active' : ''}`}
-              aria-label={guest && !guestListening ? '开始收听译音' : muted ? '取消静音' : '静音'}
+              aria-label={translate(guest && !guestListening ? '开始收听译音' : muted ? '取消静音' : '静音')}
               aria-pressed={muted}
               onClick={onMute}
             >
               <span className="showcase-session-action-icon showcase-session-action-icon--volume" aria-hidden="true">
                 <img src={muted ? '/showcase/volume-active.svg' : '/showcase/volume.svg'} alt="" />
               </span>
-              <span>{guest && !guestListening ? '收听' : muted ? '已静音' : '静音'}</span>
+              <span>{translate(guest && !guestListening ? '收听' : muted ? '已静音' : '静音')}</span>
             </button>
             <button
               type="button"
               hidden={guest}
               className="showcase-session-action showcase-session-action--primary"
-              aria-label={paused ? '继续' : '暂停'}
+              aria-label={translate(paused ? '继续' : '暂停')}
               aria-pressed={paused}
               disabled={pauseDisabled}
               onClick={onPause}
             >
               <span className={`showcase-session-action-icon showcase-session-action-icon--${paused ? 'play' : 'pause'}`} aria-hidden="true" />
-              <span>{paused ? '继续' : '暂停'}</span>
+              <span>{translate(paused ? '继续' : '暂停')}</span>
             </button>
             {guest && <><span className="showcase-session-action showcase-session-action--guest-placeholder" aria-hidden="true" /><span className="showcase-session-action showcase-session-action--guest-placeholder" aria-hidden="true" /></>}
-            <button hidden={guest} type="button" className="showcase-session-action showcase-session-action--complete" aria-label="完成" onClick={onComplete}>
+            <button hidden={guest} type="button" className="showcase-session-action showcase-session-action--complete" aria-label={translate('完成')} onClick={onComplete}>
               <span className="showcase-session-action-icon" aria-hidden="true"><img src="/showcase/check-white.svg" alt="" /></span>
-              <span>完成</span>
+              <span>{translate('完成')}</span>
             </button>
           </div>
         ) : (
@@ -1834,7 +1847,7 @@ export function ShowcaseFrame({
             className="realtime-showcase-session-control"
             onClick={onControl}
             disabled={controlDisabled}
-            aria-label={startLabel}
+            aria-label={translate(startLabel)}
           >
             {status === 'connecting' || status === 'processing' ? (
             <span className="realtime-showcase-spinner" aria-hidden="true" />
@@ -1984,6 +1997,7 @@ type ShowcaseBackfillState = {
 }
 
 function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange, scene, meetingAvailable = false, onHomeModeChange }: { mode: ShowcaseMode; sessionMode: MultilingualSessionMode; audioDevices: AudioDevices; fontSize: ShowcaseFontSize; onModeChange: (mode: ShowcaseMode) => void; scene?: WebSceneMode; meetingAvailable?: boolean; onHomeModeChange?: (mode: WebHomeMode) => void }) {
+  const { translate } = useAppLanguage()
   const canaryUi = canaryDesignEnabled()
   const sceneCopy = scene ? SCENE_COPY[scene] : undefined
   const [scenePreferences] = useState(() => scene ? readScenePreferences(scene) : undefined)
@@ -2795,21 +2809,21 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const settings = (
     <>
       {/* 快速开始：输入 → 输出 → 原译显示 → 降噪 → 音量；页脚为额度与历史。 */}
-      <div className="realtime-showcase-settings-title"><strong>{quickAudioEnabled ? '模式设置' : busy ? SETTINGS_PANEL_COPY.busy.title : 'Luna-LT-Flash 同传设置'}</strong>{!quickAudioEnabled && <span>{recording ? SETTINGS_PANEL_COPY.busy.subtitle : SETTINGS_PANEL_COPY.solo.subtitle}</span>}</div>
+      <div className="realtime-showcase-settings-title"><strong>{translate(quickAudioEnabled ? '模式设置' : busy ? SETTINGS_PANEL_COPY.busy.title : 'Luna-LT-Flash 同传设置')}</strong>{!quickAudioEnabled && <span>{translate(recording ? SETTINGS_PANEL_COPY.busy.subtitle : SETTINGS_PANEL_COPY.solo.subtitle)}</span>}</div>
       <ShowcaseSettingsInfoDialog topic={settingsInfoTopic} onClose={closeSettingsInfo} />
       <div className="showcase-panel-fields">
-        {!busy && !terminal && readyProviders.length > 1 && <PanelRow label="翻译服务">
-          <DeviceCombobox ariaLabel="选择翻译服务" options={readyProviders.map(({ id, model }) => ({ value: id, label: model }))}
+        {!busy && !terminal && readyProviders.length > 1 && <PanelRow label={translate('翻译服务')}>
+          <DeviceCombobox ariaLabel={translate('选择翻译服务')} options={readyProviders.map(({ id, model }) => ({ value: id, label: model }))}
             value={provider} disabled={false} onChange={(id) => {
               menuSettingsTouchedRef.current = true
               setChosenProvider(id)
             }} />
         </PanelRow>}
-        {(quickAudioEnabled || !busy || recording) && <PanelRow label="输入设备"><DeviceCombobox ariaLabel="选择输入设备" options={inputOptions} value={inputDeviceId} disabled={deviceSwitching || (busy && !recording)} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeInputDevice(value) }} /></PanelRow>}
+        {(quickAudioEnabled || !busy || recording) && <PanelRow label={translate('输入设备')}><DeviceCombobox ariaLabel={translate('选择输入设备')} options={inputOptions} value={inputDeviceId} disabled={deviceSwitching || (busy && !recording)} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeInputDevice(value) }} /></PanelRow>}
         {recording && session.inputDeviceSwitching && <p className="showcase-output-device-hint">正在切换麦克风，当前设备：{actualInputLabel}</p>}
         {(!busy || recording) && isHeadsetEarpieceLabel(selectedInputLabel) && <p className="showcase-output-device-hint">浏览器将 Headset earpiece 列为输入设备；名称不能确认实际收音麦克风。</p>}
         {(quickAudioEnabled || !busy || (recording && audioDevices.streamOutputSelectionSupported)) && <>
-          <PanelRow label="输出设备"><DeviceCombobox ariaLabel="选择输出设备" options={outputOptions} value={outputDeviceId} disabled={deviceSwitching || (busy && !recording) || !audioDevices.streamOutputSelectionSupported} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeOutputDevice(value) }} /></PanelRow>
+          <PanelRow label={translate('输出设备')}><DeviceCombobox ariaLabel={translate('选择输出设备')} options={outputOptions} value={outputDeviceId} disabled={deviceSwitching || (busy && !recording) || !audioDevices.streamOutputSelectionSupported} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeOutputDevice(value) }} /></PanelRow>
           {isHeadsetEarpieceLabel(selectedOutputLabel) && <p className="showcase-output-device-hint">当前选择 Headset earpiece，声音可能从贴耳听筒播放；需要外放请在列表中选择系统提供的扬声器设备。</p>}
           {!audioDevices.streamOutputSelectionSupported && <p className="showcase-output-device-hint">当前浏览器不支持网页切换播放设备；蓝牙耳机由手机系统选择。</p>}
           {audioDevices.streamOutputSelectionSupported && audioDevices.permissionGranted && audioDevices.outputDevices.length === 0 && <p className="showcase-output-device-hint">浏览器未提供可选播放设备，当前使用系统默认输出。</p>}
@@ -2825,7 +2839,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           />}
         </>}
         {quickAudioEnabled && <>
-          <PanelRow label="原译显示"><DeviceCombobox ariaLabel="选择原译显示" options={TRANSCRIPT_DISPLAY_OPTIONS} value={quickTranscriptDisplay} disabled={false} onChange={value => {
+          <PanelRow label={translate('原译显示')}><DeviceCombobox ariaLabel={translate('选择原译显示')} options={TRANSCRIPT_DISPLAY_OPTIONS} value={quickTranscriptDisplay} disabled={false} onChange={value => {
             const next = value as TranscriptDisplayMode
             setQuickTranscriptDisplay(next)
             try { saveQuickTranscriptDisplay(next); setQuickAudioError('') }
@@ -2839,18 +2853,18 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
           {quickAudioError && <p role="alert">{quickAudioError}</p>}
         </>}
         {!busy && !quickAudioEnabled && <>
-            <PanelRow label={<>设备模式<ShowcaseSettingsInfoButton topic="noise" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel="选择设备模式" options={noisePresetOptions(noisePreset, phoneCallPresetAvailable)} value={noisePreset} disabled={false} onChange={chooseNoisePreset} /></PanelRow>
-            {!quickAudioEnabled && <PanelRow label="降噪模式"><DeviceCombobox ariaLabel="选择降噪模式" options={noiseReductionOptions(vadLoudnessMode)} value={String(vadLoudnessThresholdDbfs)} fallbackLabel="自定义" disabled={false} onChange={(value) => {
+            <PanelRow label={<>{translate('设备模式')}<ShowcaseSettingsInfoButton topic="noise" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel={translate('选择设备模式')} options={noisePresetOptions(noisePreset, phoneCallPresetAvailable)} value={noisePreset} disabled={false} onChange={chooseNoisePreset} /></PanelRow>
+            {!quickAudioEnabled && <PanelRow label={translate('降噪模式')}><DeviceCombobox ariaLabel={translate('选择降噪模式')} options={noiseReductionOptions(vadLoudnessMode)} value={String(vadLoudnessThresholdDbfs)} fallbackLabel={translate('自定义')} disabled={false} onChange={(value) => {
               menuSettingsTouchedRef.current = true
               if (vadLoudnessMode === 'p90_400ms') setP90LoudnessThresholdDbfs(Number(value) as P90LoudnessThresholdDbfs)
               else setFrameRMSLoudnessThresholdDbfs(Number(value) as FrameRMSLoudnessThresholdDbfs)
             }} /></PanelRow>}
-            <PanelRow label={<>使用场景<ShowcaseSettingsInfoButton topic="tts" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel="选择使用场景" options={ttsOptions} value={ttsModel} disabled={false} onChange={(value) => chooseProvider(translationModel, value as ShowcaseTTSModel)} /></PanelRow>
+            <PanelRow label={<>{translate('使用场景')}<ShowcaseSettingsInfoButton topic="tts" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel={translate('选择使用场景')} options={ttsOptions} value={ttsModel} disabled={false} onChange={(value) => chooseProvider(translationModel, value as ShowcaseTTSModel)} /></PanelRow>
         </>}
       </div>
       {!busy && !quickAudioEnabled && <>
         <details hidden className="realtime-showcase-advanced-audio showcase-panel-advanced">
-          <summary>高级设置</summary>
+          <summary>{translate('高级设置')}</summary>
           <div className="realtime-showcase-advanced-audio__content">
             <ShowcaseLanguageSettings value={hotwords} onChange={(value) => {
               menuSettingsTouchedRef.current = true
@@ -3001,15 +3015,15 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
             <div className="showcase-backfill" role="status" aria-live="polite">
               {backfill?.language === primaryLanguage && backfill.phase === 'failed' ? (
                 <>
-                  <p className="showcase-backfill-note">{backfill.error || '生成失败'}</p>
-                  <button type="button" className="showcase-backfill-button" onClick={() => { void startBackfill(primaryLanguage) }}>重试</button>
+                  <p className="showcase-backfill-note">{backfill.error || translate('生成失败')}</p>
+                  <button type="button" className="showcase-backfill-button" onClick={() => { void startBackfill(primaryLanguage) }}>{translate('重试')}</button>
                 </>
               ) : backfill?.language === primaryLanguage ? (
                 <>
                   <p className="showcase-backfill-note">
                     {backfill.phase === 'saving' ? '正在保存…' : backfill.phase === 'running' ? `生成中 · ${Math.round(backfill.progress * 100)}%` : '准备中…'}
                   </p>
-                  {backfill.phase !== 'saving' && <button type="button" className="showcase-backfill-button" onClick={cancelBackfill}>取消</button>}
+                  {backfill.phase !== 'saving' && <button type="button" className="showcase-backfill-button" onClick={cancelBackfill}>{translate('取消')}</button>}
                 </>
               ) : (
                 <>
@@ -3071,7 +3085,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
               }) }}
             />
           })}
-          {visibleRows.length === 0 && <p className={terminal ? 'showcase-finished-empty-title' : 'realtime-showcase-listening'}>{terminal ? '本次没有识别到语音' : '请开始说话，翻译结果将在这里显示…'}</p>}
+          {visibleRows.length === 0 && <p className={terminal ? 'showcase-finished-empty-title' : 'realtime-showcase-listening'}>{translate(terminal ? '本次没有识别到语音' : '请开始说话，翻译结果将在这里显示…')}</p>}
           {terminal && <SessionAudioDownloads archives={playback.archives} sessionIds={[visibleSessionId]} playingKey={playback.playingKey} onPlay={playback.stop} />}
         </div>
       </div>}
@@ -3146,6 +3160,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
 }
 
 function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }: { mode: ShowcaseMode; sessionMode: MultilingualSessionMode; audioDevices: AudioDevices; fontSize: ShowcaseFontSize; onModeChange: (mode: ShowcaseMode) => void }) {
+  const { translate } = useAppLanguage()
   const analyticsAttemptRef = useRef<ProductAttempt | null>(null)
   const { config, loadFailed } = usePublicConfig()
   const [storedMenuSettings] = useState(readShowcaseMenuSettings)
@@ -3914,18 +3929,18 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
         {!busy && service !== 'websocket' && <p className="realtime-showcase-settings-note">左右声道输出暂仅支持 WebSocket 服务线路。</p>}
         {(!busy || (recording && (stereoOutput || audioDevices.outputSelectionSupported))) && outputSettings}
         {!busy && <>
-            <PanelRow label={<>设备模式<ShowcaseSettingsInfoButton topic="noise" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel="选择设备模式" options={noisePresetOptions(noisePreset, false, true)} value={noisePreset} disabled={false} onChange={chooseNoisePreset} /></PanelRow>
-            <PanelRow label="降噪模式"><DeviceCombobox ariaLabel="选择降噪模式" options={noiseReductionOptions(vadLoudnessMode)} value={String(vadLoudnessThresholdDbfs)} fallbackLabel="自定义" disabled={false} onChange={(value) => {
+            <PanelRow label={<>{translate('设备模式')}<ShowcaseSettingsInfoButton topic="noise" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel={translate('选择设备模式')} options={noisePresetOptions(noisePreset, false, true)} value={noisePreset} disabled={false} onChange={chooseNoisePreset} /></PanelRow>
+            <PanelRow label={translate('降噪模式')}><DeviceCombobox ariaLabel={translate('选择降噪模式')} options={noiseReductionOptions(vadLoudnessMode)} value={String(vadLoudnessThresholdDbfs)} fallbackLabel={translate('自定义')} disabled={false} onChange={(value) => {
               menuSettingsTouchedRef.current = true
               if (vadLoudnessMode === 'p90_400ms') setP90LoudnessThresholdDbfs(Number(value) as P90LoudnessThresholdDbfs)
               else setFrameRMSLoudnessThresholdDbfs(Number(value) as FrameRMSLoudnessThresholdDbfs)
             }} /></PanelRow>
-            <PanelRow label={<>使用场景<ShowcaseSettingsInfoButton topic="tts" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel="选择使用场景" options={ttsOptions} value={ttsModel} disabled={false} onChange={(value) => chooseProvider(translationModel, value as ShowcaseTTSModel)} /></PanelRow>
+            <PanelRow label={<>{translate('使用场景')}<ShowcaseSettingsInfoButton topic="tts" onOpen={setSettingsInfoTopic} /></>}><DeviceCombobox ariaLabel={translate('选择使用场景')} options={ttsOptions} value={ttsModel} disabled={false} onChange={(value) => chooseProvider(translationModel, value as ShowcaseTTSModel)} /></PanelRow>
         </>}
       </div>
       {!busy && <>
         <details hidden className="realtime-showcase-advanced-audio showcase-panel-advanced">
-          <summary>高级设置</summary>
+          <summary>{translate('高级设置')}</summary>
           <div className="realtime-showcase-advanced-audio__content">
             <ShowcaseLanguageSettings value={hotwords} onChange={(value) => {
               menuSettingsTouchedRef.current = true
@@ -4228,7 +4243,7 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
         <div className={`realtime-showcase-transcript showcase-multilingual-transcript showcase-duo-transcript showcase-multilingual-transcript--completed${finishedView ? ' showcase-multilingual-transcript--finished' : ''}`} {...follow.playbackGesture} ref={follow.transcriptRef} onScroll={follow.onScroll} onPointerDown={follow.onPointerDown} onPointerUp={follow.onPointerUp} onPointerCancel={follow.onPointerUp}>
           <div className="realtime-showcase-transcript-track">
             {displayedBubbles.map((bubble) => renderDuoBubble(bubble, follow))}
-            {visibleBubbles.length === 0 && <p className="showcase-finished-empty-title">本次没有识别到语音</p>}
+            {visibleBubbles.length === 0 && <p className="showcase-finished-empty-title">{translate('本次没有识别到语音')}</p>}
             <SessionAudioDownloads archives={playback.archives} sessionIds={[visibleLeftSessionId, visibleRightSessionId]} playingKey={playback.playingKey} onPlay={playback.stop} />
           </div>
         </div>

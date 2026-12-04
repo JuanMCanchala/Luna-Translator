@@ -27,6 +27,7 @@ import { useConsumerIdentity } from '../hooks/useConsumerIdentity'
 import { ShowcaseLanguagePicker, showcaseLanguageOption } from './ShowcaseLanguagePicker'
 import '../styles/conversation-settings.css'
 import { canaryAIPrivacyGate } from '../lib/aiConsent'
+import { useAppLanguage } from '../lib/AppLanguageProvider'
 
 type AudioDevices = ReturnType<typeof useAudioDevices>
 type Turn = { side: ConversationSide; sides: ConversationPreferences; revision: number }
@@ -54,6 +55,7 @@ export function ConversationShowcase(props: ConversationShowcaseProps) {
 
 /** One live direction at a time. Rows and archive IDs outlive a physical turn. */
 function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetingAvailable, onHomeModeChange }: ConversationShowcaseProps) {
+  const { translate } = useAppLanguage()
   const [initial] = useState(readConversationPreferences)
   const [sides, setSides] = useState(initial.sides)
   const sidesRef = useRef(sides); sidesRef.current = sides
@@ -334,15 +336,15 @@ function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetin
   }
   const ready = Boolean(provider?.ready && health.available === true)
   const remaining = startedAt.current ? SESSION_TIME_LIMIT_MS - (now - startedAt.current) : SESSION_TIME_LIMIT_MS
-  const drawer = <div className="conversation-settings" aria-label="对话模式设置">
-    <h2>对话模式设置</h2>
+  const drawer = <div className="conversation-settings" aria-label={translate('对话模式设置')}>
+    <h2>{translate('对话模式设置')}</h2>
     {(['top', 'bottom'] as const).map(side => <fieldset key={side} className="conversation-settings-side" aria-label={`${labels[side]}设置`}>
       <legend>{labels[side]}（{side === 'top' ? '对方' : '自己'}）</legend>
-      <div className="conversation-settings-row"><span>语言</span><ShowcaseLanguagePicker ariaLabel={`${labels[side]}语言`} value={[sides[side].language]} options={CONVERSATION_LANGUAGE_OPTIONS.map(option => ({ ...showcaseLanguageOption(option.value), disabled: option.value === sides[oppositeConversationSide(side)].language }))} open={languageOpen === side} disabled={changing} onOpenChange={value => setLanguageOpen(value ? side : null)} onSelect={language => { void update(side, { language }) }} /></div>
-      <div className="conversation-settings-row"><span>输入设备</span><DeviceCombobox ariaLabel={`选择${labels[side]}输入设备`} options={conversationDeviceOptions(audioDevices.inputDevices, sides[side].inputDeviceId, 'input', audioDevices.defaultInputDeviceLabel)} value={sides[side].inputDeviceId} disabled={changing || !audioDevices.mediaDeviceSupported} onOpen={() => { void audioDevices.refresh() }} onChange={value => { void update(side, { inputDeviceId: value }) }} /></div>
-      <div className="conversation-settings-row"><span>输出设备</span>{audioDevices.streamOutputSelectionSupported ? <DeviceCombobox ariaLabel={`选择${labels[side]}输出设备`} options={conversationDeviceOptions(audioDevices.outputDevices, sides[side].outputDeviceId, 'output', audioDevices.defaultOutputDeviceLabel)} value={sides[side].outputDeviceId} disabled={changing} onOpen={() => { void audioDevices.refresh() }} onChange={value => { void update(side, { outputDeviceId: value }) }} /> : <span className="conversation-device-system" aria-label={`${labels[side]}输出设备：跟随系统`}>跟随系统</span>}</div>
-      <label className="conversation-settings-row"><span>原译显示</span><select aria-label={`${labels[side]}原译显示`} value={sides[side].displayMode} onChange={event => { void update(side, { displayMode: event.target.value as ConversationPreferences[ConversationSide]['displayMode'] }) }}>{TRANSCRIPT_DISPLAY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      <label className="conversation-settings-volume">降噪模式 <span>{noiseLabels[sides[side].noiseReduction]}</span><input aria-label={`${labels[side]}降噪模式`} aria-valuetext={noiseLabels[sides[side].noiseReduction]} type="range" min="0" max="2" step="1" value={MEETING_NOISE_REDUCTIONS.indexOf(sides[side].noiseReduction)} disabled={changing} onChange={event => { void update(side, { noiseReduction: MEETING_NOISE_REDUCTIONS[Number(event.target.value)] }) }} /></label>
+      <div className="conversation-settings-row"><span>{translate('语言')}</span><ShowcaseLanguagePicker ariaLabel={`${labels[side]}语言`} value={[sides[side].language]} options={CONVERSATION_LANGUAGE_OPTIONS.map(option => ({ ...showcaseLanguageOption(option.value), disabled: option.value === sides[oppositeConversationSide(side)].language }))} open={languageOpen === side} disabled={changing} onOpenChange={value => setLanguageOpen(value ? side : null)} onSelect={language => { void update(side, { language }) }} /></div>
+      <div className="conversation-settings-row"><span>{translate('输入设备')}</span><DeviceCombobox ariaLabel={`选择${labels[side]}输入设备`} options={conversationDeviceOptions(audioDevices.inputDevices, sides[side].inputDeviceId, 'input', audioDevices.defaultInputDeviceLabel)} value={sides[side].inputDeviceId} disabled={changing || !audioDevices.mediaDeviceSupported} onOpen={() => { void audioDevices.refresh() }} onChange={value => { void update(side, { inputDeviceId: value }) }} /></div>
+      <div className="conversation-settings-row"><span>{translate('输出设备')}</span>{audioDevices.streamOutputSelectionSupported ? <DeviceCombobox ariaLabel={`选择${labels[side]}输出设备`} options={conversationDeviceOptions(audioDevices.outputDevices, sides[side].outputDeviceId, 'output', audioDevices.defaultOutputDeviceLabel)} value={sides[side].outputDeviceId} disabled={changing} onOpen={() => { void audioDevices.refresh() }} onChange={value => { void update(side, { outputDeviceId: value }) }} /> : <span className="conversation-device-system" aria-label={`${labels[side]}输出设备：跟随系统`}>跟随系统</span>}</div>
+      <label className="conversation-settings-row"><span>{translate('原译显示')}</span><select aria-label={`${labels[side]}${translate('原译显示')}`} value={sides[side].displayMode} onChange={event => { void update(side, { displayMode: event.target.value as ConversationPreferences[ConversationSide]['displayMode'] }) }}>{TRANSCRIPT_DISPLAY_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label className="conversation-settings-volume">{translate('降噪模式')} <span>{noiseLabels[sides[side].noiseReduction]}</span><input aria-label={`${labels[side]}${translate('降噪模式')}`} aria-valuetext={noiseLabels[sides[side].noiseReduction]} type="range" min="0" max="2" step="1" value={MEETING_NOISE_REDUCTIONS.indexOf(sides[side].noiseReduction)} disabled={changing} onChange={event => { void update(side, { noiseReduction: MEETING_NOISE_REDUCTIONS[Number(event.target.value)] }) }} /></label>
       <label className="conversation-settings-volume">播放音量 <span>{sides[side].volume}%</span><input aria-label={`${labels[side]}播放音量`} type="range" min="0" max="100" disabled={changing} value={sides[side].volume} onChange={event => volume(side, Number(event.target.value))} /></label>
     </fieldset>)}
     {!audioDevices.streamOutputSelectionSupported && <p className="conversation-settings-note">当前浏览器不支持网页分别选择输出设备，双方均跟随系统；两侧译音音量仍独立生效。</p>}
@@ -354,10 +356,10 @@ function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetin
       <p role="status" className="conversation-settings-note">{guestQuotaStatus === 'ready' && guestQuota
         ? consumerQuotaLabel(guestQuota) : guestQuotaStatus === 'loading' ? '正在获取今日额度…' : '今日额度暂不可用'}</p>
       {started || changing
-        ? <button className="conversation-settings-link" type="button" disabled>历史记录（登录后查看）</button>
-        : <a className="conversation-settings-link" href="/history">历史记录（登录后查看）</a>}
+        ? <button className="conversation-settings-link" type="button" disabled>{translate('历史记录（登录后查看）')}</button>
+        : <a className="conversation-settings-link" href="/history">{translate('历史记录（登录后查看）')}</a>}
     </>}
-    {sessionMode === 'consumer' && <button className="conversation-settings-link" type="button" disabled={started} onClick={() => window.location.assign('/history')}>历史记录</button>}
+    {sessionMode === 'consumer' && <button className="conversation-settings-link" type="button" disabled={started} onClick={() => window.location.assign('/history')}>{translate('历史记录')}</button>}
     {started && sessionMode !== 'eval' && <p className="conversation-settings-note">结束本场对话后可查看历史记录</p>}
   </div>
   return <ShowcaseFrame mode="solo" scene="conversation" fontSize={fontSize} status={started ? 'recording' : session.status === 'connecting' ? 'connecting' : 'idle'} paused={paused} muted={muted} busy={started || changing} restoreHeader={false}

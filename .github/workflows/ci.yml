@@ -19,7 +19,7 @@ jobs:
             examples/quickstart/go.sum
       - run: npm ci
       - run: npm run build --workspace web
-      - run: npm exec --workspace web -- vitest run src/lib/consumerHistory.test.ts src/lib/multilingualShowcase.test.ts src/lib/backfillAudio.test.ts src/lib/welcomeI18n.test.ts src/lib/welcomeRouting.test.ts
+      - run: npm test
       - run: go -C backend test -race ./...
       - run: go -C examples/quickstart test -race ./...
       - run: python3 scripts/check-public-content.py

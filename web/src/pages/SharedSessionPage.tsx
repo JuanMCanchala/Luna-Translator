@@ -9,6 +9,7 @@ import { FinishedSessionView } from '../components/FinishedSessionView'
 import { buildSharedSessionRows, finishedSessionDataFromRecord, type SharedSessionRow } from '../lib/finishedSessionData'
 import { canaryDesignEnabled } from '../lib/canaryDesign'
 import { historyShortTitle } from '../lib/historyTitle'
+import LocalizedText from '../components/LocalizedText'
 import { chineseLanguageNames, languageNames } from './MultilingualShowcasePage'
 
 export { buildSharedSessionRows, type SharedSessionRow }
@@ -132,7 +133,7 @@ function SharedSessionStatusCard({
         <strong>{title}</strong>
         {detail && <p>{detail}</p>}
         {onRetry && (
-          <button type="button" className="shared-session-retry" onClick={onRetry}>重新加载</button>
+          <button type="button" className="shared-session-retry" onClick={onRetry}><LocalizedText source="重新加载" /></button>
         )}
         <SharedSessionCta />
       </div>
@@ -216,7 +217,7 @@ export function SessionSnapshotView({
                   <dd>{formatHistoryDevices(record.devices, 'inputs')}</dd>
                 </div>
                 <div>
-                  <dt>输出设备</dt>
+                  <dt><LocalizedText source="输出设备" /></dt>
                   <dd>{formatHistoryDevices(record.devices, 'outputs')}</dd>
                 </div>
               </>
