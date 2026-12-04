@@ -81,6 +81,7 @@ Web and iOS run in simulation mode without a model API key. Live recognition and
 
 ## News
 
+- **2026-12-04 · [v0.1.4](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.4)** · Community security maintenance release with updated WebSocket dependencies and Go toolchain. [Release notes](docs/release-v0.1.4.md)
 - **2026-12-03 · [v0.1.3](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.3)** · The release package now includes the [iOS community source](ios/README.en.md). Community Web saves and sorts history by recording start time, exports transcripts as TXT, and shows notices for speech recognition interruptions and upstream connection failures. [Release notes](docs/release-v0.1.3.md)
 - **2026-11-29 · main** · The self-hosted Web app uses “Luna 同传” in the Chinese browser title, sign-in screen, and shared-session link. The iOS community app also updates its Simplified Chinese workspace branding.
 - **2026-11-27 · main** · The community Web app keeps source captions updating after ASR reconnects and updates the Chinese brand names on the Welcome page. The Go backend's Luna Bearer adapter uses structured terminology pairs with VAD off by default. [Provider configuration and protocols](docs/providers.md)
@@ -184,7 +185,7 @@ The community UI pairs text by whole utterance or speaking turn. Embeddings scor
 
 ## Local development
 
-Requires **Node.js 22.12+ and Go 1.26.10+**. Install dependencies from the repository root:
+Requires **Node.js 22.12+ and Go 1.26.11+**. Install dependencies from the repository root:
 
 ```sh
 npm ci

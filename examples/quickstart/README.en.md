@@ -11,7 +11,7 @@ This CLI calls the [VUI Labs mainland China interpretation v3 API](https://doc.v
 
 ## Run it
 
-Install Go 1.26.10 or newer. From the repository root, convert a Chinese recording you are authorized to send to a standard RIFF WAV with mono, 16 kHz PCM16. The example accepts up to 14 minutes; start with a few seconds. Live calls send the recording to the v3 service and require a mainland China key with interpretation access and available quota. Set `VUILABS_API_KEY` through a local secret manager or protected environment variable. Do not put it in command-line arguments or commit it.
+Install Go 1.26.11 or newer. From the repository root, convert a Chinese recording you are authorized to send to a standard RIFF WAV with mono, 16 kHz PCM16. The example accepts up to 14 minutes; start with a few seconds. Live calls send the recording to the v3 service and require a mainland China key with interpretation access and available quota. Set `VUILABS_API_KEY` through a local secret manager or protected environment variable. Do not put it in command-line arguments or commit it.
 
 ```sh
 mkdir -p output

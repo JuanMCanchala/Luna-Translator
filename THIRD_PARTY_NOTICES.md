@@ -122,6 +122,9 @@ Luna Translator application code is Apache-2.0. Dependencies and fonts retain th
 | yargs | 15.4.1 | MIT |
 | yargs-parser | 18.1.3 | ISC |
 
-Go dependency: github.com/gorilla/websocket v1.5.3, BSD-2-Clause (licenses/gorilla-websocket.txt).
+Go dependencies:
+
+- github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4, BSD-2-Clause (licenses/gorilla-websocket.txt).
+- golang.org/x/net v0.63.0, BSD-3-Clause (licenses/golang-x-net.txt).
 
 Luna product images and application assets were supplied with the application source. This license grants no endorsement or trademark rights; deployments should identify themselves as independently operated.
