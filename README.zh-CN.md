@@ -8,6 +8,16 @@
   VUI Labs 的实时语音同传开源应用与 API 解决方案，提供实时字幕和译音，现已开源 Web 与 iOS 社区版。
 </p>
 
+<p align="center">
+  <strong><a href="solutions/classroom/translation-en.wav?raw=true">听真实译音样例（WAV）</a></strong> ·
+  <strong><a href="https://github.com/VUILabsAI/Luna-Translator/releases/latest">下载社区版</a></strong> ·
+  <strong><a href="#安装与快速开始">Docker 自托管</a></strong>
+</p>
+
+<p align="center">
+  <sub>中文讲座由 Luna v3 实时译成英语 · <a href="solutions/classroom/sample-zh.wav?raw=true">中文原音</a> · <a href="solutions/classroom/translation-en.txt">英文译文</a> · <a href="solutions/classroom/validation.md">验收记录</a></sub>
+</p>
+
 <!-- rankings:hero:start -->
 <!-- 由 scripts/readme-badges.mjs 生成，请修改 docs/rankings.json 后重新运行 -->
 <p align="center">
@@ -43,7 +53,7 @@
 </p>
 
 <p align="center">
-  <a href="#安装与快速开始">自托管社区版</a> · <a href="ios/README.md">iOS 源码与构建</a> · <a href="solutions/README.md">按场景接入</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">同传 v3 API 文档</a> · <a href="#官方网页版与产品介绍">地区入口</a>
+  <a href="ios/README.md">iOS 源码与构建</a> · <a href="solutions/README.md">按场景接入</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">同传 v3 API 文档</a> · <a href="#官方网页版与产品介绍">地区入口</a>
 </p>
 
 ## 边说，边译，边听
@@ -89,6 +99,7 @@ Web 和 iOS 都可以在模拟模式下运行。真实识别与翻译需要在�
 
 ## 最新动态
 
+- **v0.1.5** · Web 中英德界面切换、百炼多语种输入，以及 Luna 粤语字幕、译音与回放。[发布说明](docs/release-v0.1.5.md#中文)
 - **2026-12-04 · [v0.1.4](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.4)** · 社区版安全维护更新，升级 WebSocket 依赖和 Go 工具链。[发布说明](docs/release-v0.1.4.md)
 - **2026-12-03 · [v0.1.3](https://github.com/VUILabsAI/Luna-Translator/releases/tag/v0.1.3)** · 首次在发行包中提供 [iOS 社区版源码](ios/README.md)。社区 Web 按录音开始时间保存和排序历史记录，支持导出 TXT，并在语音识别中断或上游连接失败时显示提示。[发布说明](docs/release-v0.1.3.md)
 - **2026-11-29 · main** · 自托管 Web 的浏览器标题、登录页和会话分享入口统一使用「Luna 同传」，iOS 社区版同步更新简体中文工作区名称。
