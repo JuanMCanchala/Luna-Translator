@@ -5,17 +5,7 @@
 <h1 align="center">Luna Translator</h1>
 
 <p align="center">
-  VUI Labs 的实时语音同传开源应用与 API 解决方案，提供实时字幕和译音，现已开源 Web 与 iOS 社区版。
-</p>
-
-<p align="center">
-  <strong><a href="solutions/classroom/translation-en.wav?raw=true">听真实译音样例（WAV）</a></strong> ·
-  <strong><a href="https://github.com/VUILabsAI/Luna-Translator/releases/latest">下载社区版</a></strong> ·
-  <strong><a href="#安装与快速开始">Docker 自托管</a></strong>
-</p>
-
-<p align="center">
-  <sub>中文讲座由 Luna v3 实时译成英语 · <a href="solutions/classroom/sample-zh.wav?raw=true">中文原音</a> · <a href="solutions/classroom/translation-en.txt">英文译文</a> · <a href="solutions/classroom/validation.md">验收记录</a></sub>
+  VUI Labs 的开源实时语音同传应用，提供实时字幕和译音，支持 Web、iOS 社区版及 API 接入。
 </p>
 
 <!-- rankings:hero:start -->
@@ -34,26 +24,22 @@
 <!-- rankings:hero:end -->
 
 <p align="center">
-  <a href="https://github.com/VUILabsAI/Luna-Translator/stargazers"><img src="https://img.shields.io/github/stars/VUILabsAI/Luna-Translator?style=flat-square&logo=github&label=Stars&color=6E40C9" alt="GitHub Stars" /></a>
-  <a href="https://github.com/VUILabsAI/Luna-Translator/releases/latest"><img src="https://img.shields.io/github/v/release/VUILabsAI/Luna-Translator?style=flat-square&label=Release&color=6E40C9" alt="最新社区版发行版本" /></a>
-  <a href="#安装与快速开始"><img src="https://img.shields.io/badge/Docker%20Compose-self--hosted-6E40C9?style=flat-square&logo=docker&logoColor=white" alt="通过 Docker Compose 自托管" /></a>
+  <strong>
+    <a href="https://simultrans.lunalabs.cn/">在线体验</a> ·
+    <a href="solutions/classroom/translation-en.wav?raw=true">听真实译音</a> ·
+    <a href="examples/quickstart/README.md">Go&nbsp;API&nbsp;快速开始</a>
+  </strong>
 </p>
 
 <p align="center">
-  README · 简体中文 · <a href="README.md">English</a>
+  <strong>官方客户端</strong> · <a href="https://simultrans.lunalabs.cn/welcome/?lang=zh-CN">官网</a> · <a href="https://apps.apple.com/cn/app/luna%E5%90%8C%E4%BC%A0/id6806330215">iOS App Store</a><br />
+  <strong>中国大陆下载</strong> · <a href="https://simultrans.lunalabs.cn/api/downloads/android/latest">Android APK</a> · <a href="https://simultrans.lunalabs.cn/api/downloads/macos/latest">macOS DMG</a><br />
+  <strong>开源社区版</strong> · <a href="https://github.com/VUILabsAI/Luna-Translator/releases/latest">发行包</a> · <a href="#安装与快速开始">Docker 自托管</a> · <a href="ios/README.md">iOS&nbsp;源码</a>
 </p>
 
 <p align="center">
-  <a href="https://simultrans.lunalabs.cn/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-try-dark.svg" /><img src="docs/assets/badges/cta-try.svg" alt="在线体验" height="40" /></picture></a>
-  <a href="examples/quickstart/README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/cta-api-dark.svg" /><img src="docs/assets/badges/cta-api.svg" alt="Go API 快速开始" height="40" /></picture></a>
-</p>
-
-<p align="center">
-  <strong>产品欢迎页</strong> · <a href="https://simultrans.lunalabs.cn/welcome/?lang=zh-CN">简体中文</a> · <a href="https://simultrans.vuilabs.ai/welcome/?lang=en">English</a>
-</p>
-
-<p align="center">
-  <a href="ios/README.md">iOS 源码与构建</a> · <a href="solutions/README.md">按场景接入</a> · <a href="https://doc.vuilabs.cn/api-reference/realtime-interpretation/">同传 v3 API 文档</a> · <a href="#官方网页版与产品介绍">地区入口</a>
+  简体中文 · <a href="README.md">English</a><br />
+  <strong>X</strong> · <a href="https://x.com/VUILabsAI">@VUILabsAI</a> · <a href="https://x.com/chaunceylee2030">@chaunceylee2030</a>
 </p>
 
 ## 边说，边译，边听
@@ -96,6 +82,8 @@ Web 和 iOS 都可以在模拟模式下运行。真实识别与翻译需要在�
 [![Web 社区版模拟会话记录：中英示例字幕与音频回放控件](docs/assets/community-web-demo.jpg)](docs/assets/community-web-demo.mp4)
 
 [观看 Web 社区版录屏（MP4）](docs/assets/community-web-demo.mp4)：用 WAV 输入启动模拟同传，查看字幕和保存的会话。示例字幕由模拟模式生成，不是对输入内容的实际翻译。
+
+**真实译音样例。** Luna v3 将中文讲座实时译成英语。[听英文译音（WAV）](solutions/classroom/translation-en.wav?raw=true) · [中文原音](solutions/classroom/sample-zh.wav?raw=true) · [英文译文](solutions/classroom/translation-en.txt) · [验收记录](solutions/classroom/validation.md)
 
 ## 最新动态
 
@@ -263,7 +251,7 @@ python3 scripts/check-public-content.py
 | 地区 | 产品欢迎页 | 官方网页版 |
 |---|---|---|
 | 中国大陆 | [简体中文](https://simultrans.lunalabs.cn/welcome/?lang=zh-CN) | [打开大陆网页版](https://simultrans.lunalabs.cn/) |
-| 国际通用入口 | [English](https://simultrans.vuilabs.ai/welcome/?lang=en) | [打开国际网页版](https://simultrans.vuilabs.ai/) |
+| 国际通用入口 | [English](https://simultrans.vuilabs.ai/welcome/en/) | [打开国际网页版](https://simultrans.vuilabs.ai/) |
 | 美国（北美） | [English（北美）](https://simultrans.vuilabs.ai/us/welcome/?lang=en) | [打开北美网页版](https://simultrans.vuilabs.ai/us/) |
 
 官方网页版与独立部署的社区工作区使用各自的账号和数据。国际和北美网页版需要先登录。官方 API 的能力和协议另见[国内同传 API 文档](https://doc.vuilabs.cn/api-reference/realtime-interpretation/)。
@@ -286,6 +274,9 @@ python3 scripts/check-public-content.py
 ## 项目状态
 
 <p>
+  <a href="https://github.com/VUILabsAI/Luna-Translator/stargazers"><img src="https://img.shields.io/github/stars/VUILabsAI/Luna-Translator?style=flat-square&logo=github&label=Stars&color=6E40C9" alt="GitHub Stars" /></a>
+  <a href="https://github.com/VUILabsAI/Luna-Translator/releases/latest"><img src="https://img.shields.io/github/v/release/VUILabsAI/Luna-Translator?style=flat-square&label=Release&color=6E40C9" alt="最新社区版发行版本" /></a>
+  <a href="#安装与快速开始"><img src="https://img.shields.io/badge/Docker%20Compose-self--hosted-6E40C9?style=flat-square&logo=docker&logoColor=white" alt="通过 Docker Compose 自托管" /></a>
   <a href="https://github.com/VUILabsAI/Luna-Translator/actions/workflows/ci.yml"><img src="https://github.com/VUILabsAI/Luna-Translator/actions/workflows/ci.yml/badge.svg?branch=main" alt="Community checks" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache-2.0" /></a>
   <img src="https://img.shields.io/github/languages/top/VUILabsAI/Luna-Translator" alt="仓库主要语言" />
