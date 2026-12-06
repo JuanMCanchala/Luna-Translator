@@ -126,6 +126,51 @@
       },
       "rank": 5,
       "checkedAt": "2026-11-29"
+    },
+    {
+      "topic": "voice-translation",
+      "name": {
+        "zh": "语音翻译",
+        "en": "Voice Translation"
+      },
+      "rank": 1,
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "topic": "bilingual-subtitles",
+      "name": {
+        "zh": "双语字幕",
+        "en": "Bilingual Subtitles"
+      },
+      "rank": 2,
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "topic": "translation-api",
+      "name": {
+        "zh": "翻译 API",
+        "en": "Translation API"
+      },
+      "rank": 1,
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "topic": "realtime-translator",
+      "name": {
+        "zh": "实时翻译器",
+        "en": "Realtime Translator"
+      },
+      "rank": 2,
+      "checkedAt": "2026-12-06"
+    },
+    {
+      "topic": "speech-to-speech",
+      "name": {
+        "zh": "语音到语音",
+        "en": "Speech-to-Speech"
+      },
+      "rank": 2,
+      "checkedAt": "2026-12-06"
     }
   ],
   "recordHistory": [
@@ -563,6 +608,51 @@
       "rank": 1,
       "url": "https://github.com/topics/simultaneous-interpretation?o=desc&s=stars",
       "observedAt": "2026-12-06T00:25:44Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "voice-translation",
+      "rank": 1,
+      "url": "https://github.com/topics/voice-translation?o=desc&s=stars",
+      "observedAt": "2026-12-06T14:35:56Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "bilingual-subtitles",
+      "rank": 2,
+      "url": "https://github.com/topics/bilingual-subtitles?o=desc&s=stars",
+      "observedAt": "2026-12-06T14:35:55Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "translation-api",
+      "rank": 1,
+      "url": "https://github.com/topics/translation-api?o=desc&s=stars",
+      "observedAt": "2026-12-06T14:35:57Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "realtime-translator",
+      "rank": 2,
+      "url": "https://github.com/topics/realtime-translator?o=desc&s=stars",
+      "observedAt": "2026-12-06T14:37:45Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "speech-to-speech",
+      "rank": 2,
+      "url": "https://github.com/topics/speech-to-speech?o=desc&s=stars",
+      "observedAt": "2026-12-06T14:37:46Z"
     }
   ]
 }
