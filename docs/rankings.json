@@ -79,8 +79,8 @@
         "zh": "同声传译",
         "en": "Simultaneous Interpretation"
       },
-      "rank": 2,
-      "checkedAt": "2026-11-29"
+      "rank": 1,
+      "checkedAt": "2026-12-06"
     },
     {
       "topic": "simultaneous-translation",
@@ -97,8 +97,8 @@
         "zh": "实时字幕",
         "en": "Live Captions"
       },
-      "rank": 2,
-      "checkedAt": "2026-11-28"
+      "rank": 1,
+      "checkedAt": "2026-12-06"
     },
     {
       "topic": "real-time-translation",
@@ -545,6 +545,24 @@
       "rank": 5,
       "url": "https://github.com/topics/speech-translation?o=desc&s=stars",
       "observedAt": "2026-11-29T00:05:44Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "live-captions",
+      "rank": 1,
+      "url": "https://github.com/topics/live-captions?o=desc&s=stars",
+      "observedAt": "2026-12-06T00:25:42Z"
+    },
+    {
+      "date": "2026-12-06",
+      "source": "topic",
+      "period": "stars",
+      "scope": "simultaneous-interpretation",
+      "rank": 1,
+      "url": "https://github.com/topics/simultaneous-interpretation?o=desc&s=stars",
+      "observedAt": "2026-12-06T00:25:44Z"
     }
   ]
 }
