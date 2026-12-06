@@ -264,11 +264,11 @@ python3 scripts/check-public-content.py
 ### 官方移动端预览
 
 <p>
-  <a href="docs/assets/official-ios-live-demo.mp4"><img src="docs/assets/official-ios-live-demo.jpg" alt="观看 iPhone 真机中译英实时同传演示" width="205" /></a>
+  <a href="docs/assets/official-ios-live-demo.mp4?raw=true"><img src="docs/assets/official-ios-live-demo.jpg" alt="观看 iPhone 真机中译英实时同传演示" width="205" /></a>
   <img src="docs/assets/official-android-preview.jpg" alt="Android 1.0.11（90）访客首页与快速同传入口（模拟器截图）" width="205" />
 </p>
 
-[观看 iPhone 真机演示（29 秒，MP4）](docs/assets/official-ios-live-demo.mp4)，可以看到官方 iOS App 将中文语音实时译成英文字幕。Android 图片来自 1.0.11（90）构建的模拟器。
+[下载 iPhone 真机演示（29 秒，MP4）](docs/assets/official-ios-live-demo.mp4?raw=true)，可以看到官方 iOS App 将中文语音实时译成英文字幕。Android 图片来自 1.0.11（90）构建的模拟器。
 
 中国大陆用户可在 [App Store](https://apps.apple.com/cn/app/id6806330215) 下载官方 iOS App。自托管版本的运行说明和界面截图见 [iOS 社区版指南](ios/README.md)。
 

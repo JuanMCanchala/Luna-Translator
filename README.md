@@ -262,11 +262,11 @@ The official Web app and self-hosted workspaces use separate accounts and data. 
 ### Official mobile app preview
 
 <p>
-  <a href="docs/assets/official-ios-live-demo.mp4"><img src="docs/assets/official-ios-live-demo.jpg" alt="Watch the iPhone demo of live Chinese-to-English interpreting" width="205" /></a>
+  <a href="docs/assets/official-ios-live-demo.mp4?raw=true"><img src="docs/assets/official-ios-live-demo.jpg" alt="Watch the iPhone demo of live Chinese-to-English interpreting" width="205" /></a>
   <img src="docs/assets/official-android-preview.jpg" alt="Android 1.0.11 (90) home screen with Quick Interpreting (emulator screenshot)" width="205" />
 </p>
 
-[Watch the iPhone demo (29 seconds, MP4)](docs/assets/official-ios-live-demo.mp4) to see Chinese speech become English captions in the official iOS app. The Android image shows build 1.0.11 (90) in the emulator.
+[Download the iPhone demo (29 seconds, MP4)](docs/assets/official-ios-live-demo.mp4?raw=true) to see Chinese speech become English captions in the official iOS app. The Android image shows build 1.0.11 (90) in the emulator.
 
 The official iOS app is available from the [mainland China App Store](https://apps.apple.com/cn/app/id6806330215). The [iOS community guide](ios/README.en.md) has a screenshot and instructions for the self-hosted client.
 
