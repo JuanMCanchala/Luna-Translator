@@ -241,9 +241,11 @@ function heroBlock(lang, trending, topics) {
   if (trending) lines.push('<p align="center">', `  ${trending}`, '</p>');
   if (topics.length) {
     const caption = topics.length > 1 ? t.topicFirstPlacesCaption : t.topicRankingTitle;
-    lines.push('<p align="center">', ...topics.map((badge) => `  ${badge}`),
-      '  <br />',
-      `  <sub><a href="${t.recordsAnchor}">${caption}</a></sub>`, '</p>');
+    lines.push('<p align="center">');
+    for (let start = 0; start < topics.length; start += 4) {
+      lines.push(...topics.slice(start, start + 4).map((badge) => `  ${badge}`), '  <br />');
+    }
+    lines.push(`  <sub><a href="${t.recordsAnchor}">${caption}</a></sub>`, '</p>');
   }
   return lines.join('\n');
 }
