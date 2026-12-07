@@ -164,6 +164,7 @@ const PERIOD_ORDER = { monthly: 0, weekly: 1, daily: 2 };
 const PERIOD_WORD = { daily: 'Day', weekly: 'Week', monthly: 'Month' };
 const PEAK_PERIOD = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly' };
 const RECORD_SOURCE_ORDER = ['trendshift', 'github', 'topic'];
+const TOPIC_BADGE_PREFIX = 'Repository Of';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const mdCell = (s) => String(s).replace(/\|/g, '\\|');
@@ -258,18 +259,19 @@ function writeTopicMedal(outputs, { file, title, label, url }, width, lang) {
     <circle cx="32" cy="56" r="24" fill="url(#gold-edge)" stroke="#99611C" stroke-width="1.7"/>
     <circle cx="32" cy="56" r="19.2" fill="url(#gold-face)" stroke="#FFF0A6" stroke-width="1.05"/>
     <path d="M19.5 49.5a14.5 14.5 0 0 1 12.1-7.4" fill="none" stroke="#FFF8CF" stroke-width="1.55" stroke-linecap="round"/>
-    <text x="32" y="65.5" fill="#694316" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
-          font-size="28" font-weight="800">1</text>
+    <text x="32" y="63.5" fill="#694316" text-anchor="middle" font-family="Arial, Helvetica, sans-serif"
+          font-size="22" font-weight="800">#1</text>
   </g>
   <g font-family="${font}">
-    <g aria-hidden="true" transform="translate(113 33)" fill="none" stroke="${colors.top}"
+    <g aria-hidden="true" transform="translate(113 21)" fill="none" stroke="${colors.top}"
        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M1 7.5h14l-2-2m2 2-2 2M15 14.5H1l2-2m-2 2 2 2"/>
     </g>
-    <text x="137" y="48" fill="${colors.top}" font-size="17" font-weight="700" letter-spacing="1.55">
+    <text x="137" y="36" fill="${colors.top}" font-size="17" font-weight="700" letter-spacing="1.55">
       ${esc(medalHeading)}<tspan fill="${colors.main}" letter-spacing=".2"> · ${esc(medalOrder)}</tspan>
     </text>
-    <text x="112" y="88" fill="${colors.main}" font-size="${labelSize}" font-weight="700">#1 ${esc(label)}</text>
+    <text x="112" y="67" fill="${colors.main}" font-size="27" font-weight="700">${TOPIC_BADGE_PREFIX}</text>
+    <text x="112" y="100" fill="${colors.main}" font-size="${labelSize}" font-weight="700">${esc(label)}</text>
   </g>
 </svg>
 `);
@@ -331,20 +333,18 @@ function topicBadges(lang, topics, outputs) {
     : ranked.sort((a, b) => a.rank - b.rank).slice(0, 1);
   const cards = featured.map(({ topic, name, rank }) => {
     const label = topicLabel(name, topic, lang);
-    const split = lang === 'en' ? label.lastIndexOf(' ') : -1;
     return {
       file: `${ASSETS}/topic-${topic}-${lang}`,
-      title: `${label} · #${rank} · ${README[lang].topicRankingTitle}`,
+      title: topicBadgeTitle(label, rank, lang),
       rank, rankLabel: `#${rank}`, label, url: topicUrl(topic),
-      top: split < 0 ? '' : label.slice(0, split),
-      main: split < 0 ? label : label.slice(split + 1),
+      top: TOPIC_BADGE_PREFIX,
+      main: label,
     };
   });
   const width = cardWidth(cards, TOPIC_CARD);
   return cards.map((card) => {
     if (card.rank === 1) return writeTopicMedal(outputs, card, 176, lang);
-    const layout = card.top ? TOPIC_CARD : { ...TOPIC_CARD, mainY: 26 };
-    return writeCard(outputs, card, width, layout);
+    return writeCard(outputs, card, width, TOPIC_CARD);
   });
 }
 
@@ -417,9 +417,13 @@ function topicLabel(names, scope, lang) {
   return label && label !== scope ? label : scope.replaceAll('-', ' ').replace(/\b[a-z]/g, (ch) => ch.toUpperCase());
 }
 
-function boardName(lang, entry, topicNames) {
+function topicBadgeTitle(label, rank, lang) {
+  return `#${rank} ${TOPIC_BADGE_PREFIX} ${label} · ${README[lang].topicRankingTitle}`;
+}
+
+function boardName(lang, entry) {
   const t = README[lang];
-  if (entry.source === 'topic') return t.topic(topicLabel(topicNames.get(entry.scope), entry.scope, lang));
+  if (entry.source === 'topic') return t.topic(entry.scope);
   const source = entry.source === 'trendshift' ? 'Trendshift' : 'GitHub Trending';
   const scope = entry.scope === 'all' ? t.all : entry.scope;
   return `${source} ${t.period[entry.period]} · ${scope}`;
@@ -432,16 +436,15 @@ function recordDate(entry) {
 function recordBadge(entry, topicNames, lang) {
   const scope = entry.scope.toLowerCase().replace(/[^a-z0-9-]/gu, (ch) => `_${ch.codePointAt(0).toString(16)}_`);
   const file = `${ASSETS}/rankings/${entry.source}-${entry.period}-${scope}-${entry.rank}`;
-  const title = `${boardName(lang, entry, topicNames)} #${entry.rank}`;
   if (entry.source === 'topic') {
-    const { medalHeading, medalOrder } = README[lang];
+    const label = topicLabel(topicNames.get(entry.scope), entry.scope, lang);
     return {
       file: lang === 'en' ? file : `${file}-${lang}`,
-      title, url: entry.url, rank: entry.rank,
-      top: `${medalHeading} · ${medalOrder}`,
-      main: topicLabel(topicNames.get(entry.scope), entry.scope, lang),
+      title: topicBadgeTitle(label, entry.rank, lang), url: entry.url, rank: entry.rank,
+      top: TOPIC_BADGE_PREFIX, main: label,
     };
   }
+  const title = `${boardName(lang, entry)} #${entry.rank}`;
   const source = entry.source === 'trendshift' ? 'TRENDSHIFT' : 'GITHUB TRENDING';
   const main = entry.scope === 'all' ? 'All languages' : entry.scope;
   return { file, title, url: entry.url, rank: entry.rank, top: `${source} · ${entry.period.toUpperCase()}`, main };
@@ -476,8 +479,7 @@ function recordsBlock(lang, records, trendshiftId, topicNames, width, outputs) {
     } else {
       badge = writeCard(outputs, card, Math.max(width, cardWidth([card], RECORD_CARD)), RECORD_CARD);
     }
-    const board = entry.source === 'topic' ? t.topic(entry.scope) : boardName(lang, entry, topicNames);
-    const description = [board, entry.officialDate && t.officialRecord].filter(Boolean).join(' · ');
+    const description = [boardName(lang, entry), entry.officialDate && t.officialRecord].filter(Boolean).join(' · ');
     rows.push(`| **#${entry.rank}** | ${entry.officialDate ?? recordDate(entry)} | ${badge} | ${mdCell(description)} |`);
   }
   rows.push('', t.footer);
