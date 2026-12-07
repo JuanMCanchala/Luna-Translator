@@ -1,0 +1,113 @@
+<p align="center">
+  <img src="docs/assets/luna-logo-rounded.svg" alt="Luna Translator" width="88" />
+</p>
+
+<h1 align="center">Luna Translator</h1>
+
+<p align="center">Echtzeit-Sprachübersetzung von VUI Labs mit Live-Untertiteln, übersetzter Sprachausgabe und quelloffenen Community-Clients für Web und iOS.</p>
+
+<!-- rankings:hero:start -->
+<!-- Mit scripts/readme-badges.mjs generiert. Zum Aktualisieren docs/rankings.json bearbeiten und das Skript erneut ausführen. -->
+<p align="center">
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Offizielle Trendshift-Auszeichnung · TypeScript-Tagesrangliste" width="260" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-interpretation-de-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-interpretation-de.svg" alt="Simultandolmetschen · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-captions-de-dark.svg" /><img src="docs/assets/badges/topic-live-captions-de.svg" alt="Live-Untertitel · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-voice-translation-de-dark.svg" /><img src="docs/assets/badges/topic-voice-translation-de.svg" alt="Sprachübersetzung · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-translation-api-de-dark.svg" /><img src="docs/assets/badges/topic-translation-api-de.svg" alt="Übersetzungs-API · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <br />
+  <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-translation-de-dark.svg" /><img src="docs/assets/badges/topic-live-translation-de.svg" alt="Live-Übersetzung · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-translation-de-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-translation-de.svg" alt="Simultanübersetzung · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-real-time-translation-de-dark.svg" /><img src="docs/assets/badges/topic-real-time-translation-de.svg" alt="Echtzeitübersetzung · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-translation-de-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-translation-de.svg" alt="Sprache-zu-Sprache-Übersetzung · #1 · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
+  <br />
+  <sub><a href="#ranglisten">Platz 1 in mehreren GitHub-Themen zum Simultandolmetschen</a></sub>
+</p>
+<!-- rankings:hero:end -->
+
+<p align="center">
+  <strong><a href="https://simultrans.vuilabs.ai/">Online ausprobieren</a> · <a href="solutions/classroom/translation-en.wav?raw=true">Audio-Beispiel anhören</a> · <a href="examples/quickstart/README.en.md">Go-API-Schnellstart</a></strong>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · Deutsch
+</p>
+
+## Sprechen, übersetzen, zuhören
+
+*In Real-time, one voice, every language.*
+
+Luna Translator unterstützt Vorträge, Präsentationen und persönliche Gespräche über Sprachgrenzen hinweg. Die App zeigt Untertitel in der Originalsprache und den übersetzten Text an, spielt die Übersetzung als Audio ab und speichert Sitzungen zum erneuten Anhören und Teilen.
+
+Das Repository enthält ein selbst hostbares Web-Frontend, ein Go-Backend und einen iOS-Community-Client in SwiftUI. Die Bereitstellung benötigt keine lokale GPU, da konfigurierte externe Dienste die Spracherkennung und Übersetzung übernehmen. Die Web-Oberfläche ist auf vereinfachtem Chinesisch, Englisch und Deutsch verfügbar.
+
+## Installation und Schnellstart
+
+Installiere [Docker Compose](https://docs.docker.com/compose/install/) und führe die folgenden Befehle aus. Alternativ gibt es Archive unter [Releases](https://github.com/VUILabsAI/Luna-Translator/releases/latest).
+
+```sh
+git clone https://github.com/VUILabsAI/Luna-Translator.git
+cd Luna-Translator
+sh ./start.sh
+```
+
+Unter Windows führe `./start.ps1` in PowerShell im Repository-Stammverzeichnis aus. Öffne anschließend <http://localhost:8088> und melde dich mit dem beim Start ausgegebenen Workspace-Passwort an.
+
+Standardmäßig startet die App im Simulationsmodus. Mit vorgegebenen Beispieluntertiteln lassen sich Verlauf und Freigabe ohne API-Schlüssel ausprobieren. Für echte Übersetzungen kopiere `.env.example` nach `.env`, setze `DEMO_MODE=false` sowie einen gültigen `LUNA_API_KEY` und starte die App neu. Für Untertitel in der Originalsprache kannst du die Spracherkennung von Model Studio hinzufügen. Details stehen in der [Anleitung zur Bereitstellung](docs/deployment.md) und der [Anbieterkonfiguration](docs/providers.md).
+
+Der [Go-API-Schnellstart auf Englisch](examples/quickstart/README.en.md) nutzt die v3-API für das chinesische Festland mit `X-API-Key`. Die selbst gehostete Community Edition verbindet sich per Bearer-Authentifizierung mit Luna.
+
+## Demos und Downloads
+
+| Angebot | Links |
+|---|---|
+| Community Edition | [Web-Demo (MP4)](docs/assets/community-web-demo.mp4?raw=true) · [iOS-Quellcode und Build-Anleitung auf Englisch](ios/README.en.md) |
+| Echte Übersetzungsprobe | [Chinesisches Original](solutions/classroom/sample-zh.wav?raw=true) · [Englische Sprachausgabe](solutions/classroom/translation-en.wav?raw=true) · [Englischer Übersetzungstext](solutions/classroom/translation-en.txt) |
+| Offizieller Dienst | [Produktwebsite auf Englisch](https://simultrans.vuilabs.ai/welcome/en/) · [iOS App Store (USA)](https://apps.apple.com/us/app/luna-translator/id6806330215) · [Demo auf einem iPhone (MP4)](docs/assets/official-ios-live-demo.mp4?raw=true) |
+| Offizielle Apps für das chinesische Festland | [Android APK](https://simultrans.lunalabs.cn/api/downloads/android/latest) · [macOS DMG](https://simultrans.lunalabs.cn/api/downloads/macos/latest) |
+
+## Roadmap
+
+| Bereich | Verfügbar und geplant |
+|---|---|
+| Web und iOS | Beide Community-Clients sind quelloffen. Web unterstützt Einzelsitzungen und Gespräche mit Sprecherwechsel auf Chinesisch und Englisch. iOS bietet schnelle Einzelsitzungen. |
+| Android und macOS | Die Veröffentlichung des Quellcodes der Community-Clients ist geplant. |
+| Persönliche Gespräche | Geplant ist ein eigenständiges Beispiel mit Sprecherwechsel, zweisprachigen Untertiteln und übersetztem Audio. Grundlage ist der chinesisch-englische Gesprächsmodus im Web. |
+| [OBS-Livestreams](solutions/livestream/README.en.md) und [Meetings](solutions/meeting/README.en.md) | Referenzanleitungen sind verfügbar. Geplant sind Beispiele für Untertitel-Overlays und die Ausgabe in der von Teilnehmenden gewählten Sprache. |
+| [Unterricht und Vorträge](solutions/classroom/README.en.md) sowie [Telefonate](solutions/calls/README.en.md) | Ein Go-Beispiel für Vorträge und eine Referenzarchitektur für Telefonate sind verfügbar. Beispiele für mehrere Zuhörende und für beidseitige Telefonübersetzung sind geplant. |
+
+## Ranglisten
+
+<!-- rankings:records:start -->
+<!-- Mit scripts/readme-badges.mjs generiert. Zum Aktualisieren docs/rankings.json bearbeiten und das Skript erneut ausführen. -->
+
+Die offizielle Trendshift-Auszeichnung steht an erster Stelle. Jede Rangliste zeigt die beste bestätigte Platzierung. Bei Gleichstand haben sprachübergreifende Ranglisten Vorrang, danach folgen die neueren Ergebnisse. GitHub-Themen sind nach der Gesamtzahl der Stars sortiert.
+
+| Platz | Erreicht (UTC) | Abzeichen | Rangliste |
+|---:|---|---|---|
+| **#1** | 2026-11-29 | <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Offizielle Trendshift-Auszeichnung · TypeScript-Tagesrangliste" width="230" /></a> | Trendshift Tagesrangliste · TypeScript · Offizielle Auszeichnung |
+| **#1** | 2026-12-06 14:35:57 | <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-translation-api-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-translation-api-1-de.svg" alt="GitHub-Thema · Übersetzungs-API #1" width="255" height="60" /></picture></a> | GitHub-Thema · translation-api |
+| **#1** | 2026-12-06 14:35:56 | <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-voice-translation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-voice-translation-1-de.svg" alt="GitHub-Thema · Sprachübersetzung #1" width="255" height="60" /></picture></a> | GitHub-Thema · voice-translation |
+| **#1** | 2026-12-06 00:25:44 | <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-simultaneous-interpretation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-simultaneous-interpretation-1-de.svg" alt="GitHub-Thema · Simultandolmetschen #1" width="255" height="60" /></picture></a> | GitHub-Thema · simultaneous-interpretation |
+| **#1** | 2026-12-06 00:25:42 | <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-live-captions-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-live-captions-1-de.svg" alt="GitHub-Thema · Live-Untertitel #1" width="255" height="60" /></picture></a> | GitHub-Thema · live-captions |
+| **#1** | 2026-11-29 00:05:40 | <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-live-translation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-live-translation-1-de.svg" alt="GitHub-Thema · Live-Übersetzung #1" width="255" height="60" /></picture></a> | GitHub-Thema · live-translation |
+| **#1** | 2026-11-28 05:01:00 | <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-simultaneous-translation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-simultaneous-translation-1-de.svg" alt="GitHub-Thema · Simultanübersetzung #1" width="255" height="60" /></picture></a> | GitHub-Thema · simultaneous-translation |
+| **#1** | 2026-11-28 00:05:41 | <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-real-time-translation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-real-time-translation-1-de.svg" alt="GitHub-Thema · Echtzeitübersetzung #1" width="255" height="60" /></picture></a> | GitHub-Thema · real-time-translation |
+| **#1** | 2026-11-26 08:45:54 | <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-speech-to-speech-translation-1-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-speech-to-speech-translation-1-de.svg" alt="GitHub-Thema · Sprache-zu-Sprache-Übersetzung #1" width="255" height="60" /></picture></a> | GitHub-Thema · speech-to-speech-translation |
+| **#2** | 2026-11-27 01:51:46 | <a href="https://trendshift.io/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/trendshift-daily-all-2-dark.svg" /><img src="docs/assets/badges/rankings/trendshift-daily-all-2.svg" alt="Trendshift daily · all languages #2" width="255" height="44" /></picture></a> | Trendshift Tagesrangliste · Alle Sprachen |
+| **#2** | 2026-12-06 14:37:46 | <a href="https://github.com/topics/speech-to-speech?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-speech-to-speech-2-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-speech-to-speech-2-de.svg" alt="GitHub-Thema · Sprache-zu-Sprache #2" width="255" height="44" /></picture></a> | GitHub-Thema · speech-to-speech |
+| **#2** | 2026-12-06 14:37:45 | <a href="https://github.com/topics/realtime-translator?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-realtime-translator-2-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-realtime-translator-2-de.svg" alt="GitHub-Thema · Echtzeit-Übersetzer #2" width="255" height="44" /></picture></a> | GitHub-Thema · realtime-translator |
+| **#2** | 2026-12-06 14:35:55 | <a href="https://github.com/topics/bilingual-subtitles?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-bilingual-subtitles-2-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-bilingual-subtitles-2-de.svg" alt="GitHub-Thema · Zweisprachige Untertitel #2" width="255" height="44" /></picture></a> | GitHub-Thema · bilingual-subtitles |
+| **#2** | 2026-11-30 01:35:16 | <a href="https://trendshift.io/weekly?language=TypeScript"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/trendshift-weekly-typescript-2-dark.svg" /><img src="docs/assets/badges/rankings/trendshift-weekly-typescript-2.svg" alt="Trendshift weekly · TypeScript #2" width="255" height="44" /></picture></a> | Trendshift Wochenrangliste · TypeScript |
+| **#4** | 2026-11-30 05:35:15 | <a href="https://trendshift.io/weekly"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/trendshift-weekly-all-4-dark.svg" /><img src="docs/assets/badges/rankings/trendshift-weekly-all-4.svg" alt="Trendshift weekly · all languages #4" width="255" height="44" /></picture></a> | Trendshift Wochenrangliste · Alle Sprachen |
+| **#5** | 2026-11-29 00:05:44 | <a href="https://github.com/topics/speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/rankings/topic-stars-speech-translation-5-de-dark.svg" /><img src="docs/assets/badges/rankings/topic-stars-speech-translation-5-de.svg" alt="GitHub-Thema · Sprachübersetzung #5" width="255" height="44" /></picture></a> | GitHub-Thema · speech-translation |
+
+Datenquelle [docs/rankings.json](docs/rankings.json). [Ranglisten pflegen (Chinesisch)](docs/rankings.md)
+<!-- rankings:records:end -->
+
+## Community und Lizenz
+
+Fehlerberichte und Vorschläge sind in den [GitHub Issues](https://github.com/VUILabsAI/Luna-Translator/issues) willkommen. Hinweise stehen in der [Anleitung für Mitwirkende](CONTRIBUTING.md) und den [Sicherheitshinweisen](SECURITY.md).
+
+Der Anwendungscode steht unter der [Apache License 2.0](LICENSE). Für Abhängigkeiten gelten die Lizenzen in den [Drittanbieterhinweisen](THIRD_PARTY_NOTICES.md). Ausführlichere Anleitungen und Angaben zum Funktionsumfang enthält die [englische README](README.md).
