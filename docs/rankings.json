@@ -68,7 +68,10 @@
       "topic": "speech-to-speech-translation",
       "name": {
         "zh": "语音到语音翻译",
-        "en": "Speech-to-Speech Translation"
+        "en": "Speech-to-Speech Translation",
+        "ja": "音声から音声への翻訳",
+        "ko": "음성 간 번역",
+        "de": "Sprache-zu-Sprache-Übersetzung"
       },
       "rank": 1,
       "checkedAt": "2026-11-27"
@@ -77,7 +80,10 @@
       "topic": "simultaneous-interpretation",
       "name": {
         "zh": "同声传译",
-        "en": "Simultaneous Interpretation"
+        "en": "Simultaneous Interpretation",
+        "ja": "同時通訳",
+        "ko": "동시 통역",
+        "de": "Simultandolmetschen"
       },
       "rank": 1,
       "checkedAt": "2026-12-06"
@@ -86,7 +92,10 @@
       "topic": "simultaneous-translation",
       "name": {
         "zh": "同声翻译",
-        "en": "Simultaneous Translation"
+        "en": "Simultaneous Translation",
+        "ja": "同時翻訳",
+        "ko": "동시 번역",
+        "de": "Simultanübersetzung"
       },
       "rank": 1,
       "checkedAt": "2026-11-28"
@@ -95,7 +104,10 @@
       "topic": "live-captions",
       "name": {
         "zh": "实时字幕",
-        "en": "Live Captions"
+        "en": "Live Captions",
+        "ja": "リアルタイム字幕",
+        "ko": "실시간 자막",
+        "de": "Live-Untertitel"
       },
       "rank": 1,
       "checkedAt": "2026-12-06"
@@ -104,7 +116,10 @@
       "topic": "real-time-translation",
       "name": {
         "zh": "实时翻译",
-        "en": "Real-Time Translation"
+        "en": "Real-Time Translation",
+        "ja": "リアルタイム翻訳",
+        "ko": "실시간 번역",
+        "de": "Echtzeitübersetzung"
       },
       "rank": 1,
       "checkedAt": "2026-11-28"
@@ -113,7 +128,10 @@
       "topic": "live-translation",
       "name": {
         "zh": "现场翻译",
-        "en": "Live Translation"
+        "en": "Live Translation",
+        "ja": "ライブ翻訳",
+        "ko": "라이브 번역",
+        "de": "Live-Übersetzung"
       },
       "rank": 1,
       "checkedAt": "2026-11-29"
@@ -122,7 +140,10 @@
       "topic": "speech-translation",
       "name": {
         "zh": "语音翻译",
-        "en": "Speech Translation"
+        "en": "Speech Translation",
+        "ja": "音声翻訳",
+        "ko": "음성 번역",
+        "de": "Sprachübersetzung"
       },
       "rank": 5,
       "checkedAt": "2026-11-29"
@@ -131,7 +152,10 @@
       "topic": "voice-translation",
       "name": {
         "zh": "语音翻译",
-        "en": "Voice Translation"
+        "en": "Voice Translation",
+        "ja": "音声翻訳",
+        "ko": "음성 번역",
+        "de": "Sprachübersetzung"
       },
       "rank": 1,
       "checkedAt": "2026-12-06"
@@ -140,7 +164,10 @@
       "topic": "bilingual-subtitles",
       "name": {
         "zh": "双语字幕",
-        "en": "Bilingual Subtitles"
+        "en": "Bilingual Subtitles",
+        "ja": "二言語字幕",
+        "ko": "이중 언어 자막",
+        "de": "Zweisprachige Untertitel"
       },
       "rank": 2,
       "checkedAt": "2026-12-06"
@@ -149,7 +176,10 @@
       "topic": "translation-api",
       "name": {
         "zh": "翻译 API",
-        "en": "Translation API"
+        "en": "Translation API",
+        "ja": "翻訳 API",
+        "ko": "번역 API",
+        "de": "Übersetzungs-API"
       },
       "rank": 1,
       "checkedAt": "2026-12-06"
@@ -158,7 +188,10 @@
       "topic": "realtime-translator",
       "name": {
         "zh": "实时翻译器",
-        "en": "Realtime Translator"
+        "en": "Realtime Translator",
+        "ja": "リアルタイム翻訳ツール",
+        "ko": "실시간 번역 도구",
+        "de": "Echtzeit-Übersetzer"
       },
       "rank": 2,
       "checkedAt": "2026-12-06"
@@ -167,7 +200,10 @@
       "topic": "speech-to-speech",
       "name": {
         "zh": "语音到语音",
-        "en": "Speech-to-Speech"
+        "en": "Speech-to-Speech",
+        "ja": "音声から音声へ",
+        "ko": "음성 간 변환",
+        "de": "Sprache-zu-Sprache"
       },
       "rank": 2,
       "checkedAt": "2026-12-06"

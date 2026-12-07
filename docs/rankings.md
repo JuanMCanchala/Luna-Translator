@@ -1,9 +1,9 @@
 # 榜单维护
 
-README 首屏的两张榜单卡片和「项目状态 › 榜单记录」表格都由 [`scripts/readme-badges.mjs`](../scripts/readme-badges.mjs) 根据 [`rankings.json`](rankings.json) 生成。不要直接改 README 里 `<!-- rankings:… -->` 标记之间的内容，下次生成会被覆盖。
+英文、简体中文、日语、韩语和德语 README 的首屏榜单徽章与「榜单记录」都由 [`scripts/readme-badges.mjs`](../scripts/readme-badges.mjs) 根据 [`rankings.json`](rankings.json) 生成。不要直接改 README 里 `<!-- rankings:… -->` 标记之间的内容，下次生成会被覆盖。
 
 ```sh
-node scripts/readme-badges.mjs           # 按 rankings.json 重新生成卡片、按钮和两份 README
+node scripts/readme-badges.mjs           # 按 rankings.json 重新生成卡片、按钮和各语言 README
 node scripts/readme-badges.mjs refresh   # 先查 GitHub 主题榜和 GitHub Trending，再生成
 node scripts/readme-badges.mjs import /path/to/readme-rankings.json  # 合并监控导出，再生成
 node scripts/readme-badges.mjs --check   # 只检查是否需要重新生成（CI 会跑）
@@ -29,7 +29,7 @@ node scripts/readme-badges.mjs --check   # 只检查是否需要重新生成（C
 
 | 榜单 | 怎么更新 | 说明 |
 |---|---|---|
-| GitHub 主题榜（按 Star） | 本地监控导入或 `refresh` | 使用主题页按 Star 排序后的结果。新加的主题可以补上 `name.zh`。 |
+| GitHub 主题榜（按 Star） | 本地监控导入或 `refresh` | 使用主题页按 Star 排序后的结果。新增主题时可在 `name` 补充 `zh`、`ja`、`ko`、`de`，缺失时使用英文名称。 |
 | GitHub Trending 日榜 / 周榜 | 本地监控导入或 `refresh` | `refresh` 检查全语言和 `trendingLanguages` 配置中的语言，也支持月榜。 |
 | Trendshift 日榜 / 周榜 | 本地监控导入或手工登记 | 从监控导入公开榜页的核验结果。手工登记时在 `recordHistory` 添加成绩。首屏趋势卡的候选成绩由 `trending` 提供。 |
 | Trendshift 官方徽章 | 按成就页核验 | 把成就页 URL 的仓库编号填进 `trendshift.repositoryId`。核验 TypeScript 日榜 #1 后，将成就页的日期填进 `trendshift.officialDailyTypeScriptDate`。实时快照的日期和时间继续保存在 `recordHistory`。 |
@@ -55,4 +55,4 @@ node scripts/readme-badges.mjs --check   # 只检查是否需要重新生成（C
 ## 更新节奏
 
 1. 检查监控记录中的榜单链接和核验时间，导入最新的 `readme-rankings.json`。导入会合并已有成绩，重复导入同一份数据不会增加条目。
-2. 运行 `node scripts/readme-badges.mjs --check`，再检查 `docs/rankings.json`、两份 README 和随排名更新的卡片。
+2. 运行 `node scripts/readme-badges.mjs --check`，再检查 `docs/rankings.json`、各语言 README 和随排名更新的卡片。
