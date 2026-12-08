@@ -77,7 +77,22 @@ API만 테스트하려면 [Go API 빠른 시작(영어)](examples/quickstart/REA
 | [OBS 라이브 방송](solutions/livestream/README.en.md)·[회의](solutions/meeting/README.en.md) | 참조 구성을 공개했습니다. 자막 오버레이와 참가자가 선택한 언어로 통역을 전달하는 예제를 추가할 예정입니다. |
 | [수업·강의](solutions/classroom/README.en.md)·[통화](solutions/calls/README.en.md) | 강의용 Go 예제와 통화 참조 구성을 공개했습니다. 여러 청취자와 양방향 통화를 위한 연동 예제를 추가할 예정입니다. |
 
+## Trendshift 공식 기록
+
+| 순위표 | 순위 | 달성 날짜 또는 주차 |
+|---|---:|---|
+| TypeScript 일간 | **#1** | 2026-11-29 |
+| 전체 언어 일간 | **#12** | 2026-11-29 |
+| TypeScript 주간 | **#6** | [2026년 49주차](https://trendshift.io/weekly/2026/49?language=TypeScript) |
+
+<p>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Trendshift 공식 기록 · 전체 언어 일간 순위" width="250" /></a>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Trendshift 공식 기록 · TypeScript 주간 6위" width="250" /></a>
+</p>
+
 ## 순위 기록
+
+아래 표에는 관측 시각과 함께 기록한 실시간 최고 순위와 GitHub 토픽 순위를 표시합니다.
 
 <!-- rankings:records:start -->
 <!-- scripts/readme-badges.mjs로 생성했습니다. docs/rankings.json을 수정한 뒤 다시 실행하세요. -->
