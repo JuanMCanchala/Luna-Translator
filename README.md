@@ -295,13 +295,13 @@ The official iOS app is available from the [mainland China App Store](https://ap
 |---|---:|---|
 | TypeScript daily | **#1** | 2026-11-29 |
 | All languages daily | **#12** | 2026-11-29 |
-| TypeScript weekly | **#19** | [Week 48, 2026](https://trendshift.io/weekly/2026/48?language=TypeScript) |
+| TypeScript weekly | **#6** | [Week 49, 2026](https://trendshift.io/weekly/2026/49?language=TypeScript) |
 
 The rankings section below lists separately timestamped live leaderboard peaks and GitHub Topic rankings.
 
 <p>
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Official Trendshift achievement: all languages daily" width="250" /></a>
-  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Official Trendshift achievement: TypeScript weekly" width="250" /></a>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Official Trendshift achievement · TypeScript weekly #6" width="250" /></a>
 </p>
 
 ### Rankings

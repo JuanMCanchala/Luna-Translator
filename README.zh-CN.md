@@ -297,13 +297,13 @@ Luna 在 [Trendshift 官方成就页](https://trendshift.io/repositories/379533#
 |---|---:|---|
 | TypeScript 日榜 | **第 1 名** | 2026-11-29 |
 | 全语言日榜 | **第 12 名** | 2026-11-29 |
-| TypeScript 周榜 | **第 19 名** | [2026 年第 48 周](https://trendshift.io/weekly/2026/48?language=TypeScript) |
+| TypeScript 周榜 | **第 6 名** | [2026 年第 49 周](https://trendshift.io/weekly/2026/49?language=TypeScript) |
 
 下方榜单记录汇总另有时间戳的实时榜单历史最佳名次与 GitHub 主题排名。
 
 <p>
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Trendshift 官方成就：全语言日榜" width="250" /></a>
-  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Trendshift 官方成就：TypeScript 周榜" width="250" /></a>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Trendshift 官方成就 · TypeScript 周榜第 6 名" width="250" /></a>
 </p>
 
 ### 榜单记录

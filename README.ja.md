@@ -77,7 +77,22 @@ API を直接試す場合は [Go API クイックスタート（英語）](examp
 | [OBS ライブ配信](solutions/livestream/README.en.md)・[会議](solutions/meeting/README.en.md) | 参考構成を公開済み。字幕オーバーレイや参加者ごとの言語配信を含む実装例を追加予定です。 |
 | [授業・講演](solutions/classroom/README.en.md)・[通話](solutions/calls/README.en.md) | 授業用の Go サンプルと通話の参考構成を公開済み。複数の聞き手や双方向通話に向けた実装例を追加予定です。 |
 
+## Trendshift 公式実績
+
+| ランキング | 順位 | 達成日・週 |
+|---|---:|---|
+| TypeScript 日間 | **#1** | 2026-11-29 |
+| 全言語 日間 | **#12** | 2026-11-29 |
+| TypeScript 週間 | **#6** | [2026 年第 49 週](https://trendshift.io/weekly/2026/49?language=TypeScript) |
+
+<p>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Trendshift 公式実績 · 全言語の日間ランキング" width="250" /></a>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Trendshift 公式実績 · TypeScript 週間ランキング第6位" width="250" /></a>
+</p>
+
 ## ランキング
+
+以下には、記録日時付きのライブランキング最高順位と GitHub トピックの順位を掲載しています。
 
 <!-- rankings:records:start -->
 <!-- scripts/readme-badges.mjs で生成。更新する場合は docs/rankings.json を編集して再実行してください。 -->

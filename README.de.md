@@ -77,7 +77,22 @@ Der [Go-API-Schnellstart auf Englisch](examples/quickstart/README.en.md) nutzt d
 | [OBS-Livestreams](solutions/livestream/README.en.md) und [Meetings](solutions/meeting/README.en.md) | Referenzanleitungen sind verfügbar. Geplant sind Beispiele für Untertitel-Overlays und die Ausgabe in der von Teilnehmenden gewählten Sprache. |
 | [Unterricht und Vorträge](solutions/classroom/README.en.md) sowie [Telefonate](solutions/calls/README.en.md) | Ein Go-Beispiel für Vorträge und eine Referenzarchitektur für Telefonate sind verfügbar. Beispiele für mehrere Zuhörende und für beidseitige Telefonübersetzung sind geplant. |
 
+## Offizielle Trendshift-Auszeichnungen
+
+| Rangliste | Platz | Erreicht am |
+|---|---:|---|
+| TypeScript-Tagesrangliste | **#1** | 2026-11-29 |
+| Tagesrangliste für alle Sprachen | **#12** | 2026-11-29 |
+| TypeScript-Wochenrangliste | **#6** | [Kalenderwoche 49, 2026](https://trendshift.io/weekly/2026/49?language=TypeScript) |
+
+<p>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily" alt="Offizielle Trendshift-Auszeichnung · Tagesrangliste für alle Sprachen" width="250" /></a>
+  <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/weekly?language=TypeScript" alt="Offizielle Trendshift-Auszeichnung · Platz 6 der TypeScript-Wochenrangliste" width="250" /></a>
+</p>
+
 ## Ranglisten
+
+Die Tabelle unten zeigt die besten beobachteten Live-Platzierungen mit Zeitstempel und die Platzierungen in GitHub-Themen.
 
 <!-- rankings:records:start -->
 <!-- Mit scripts/readme-badges.mjs generiert. Zum Aktualisieren docs/rankings.json bearbeiten und das Skript erneut ausführen. -->
