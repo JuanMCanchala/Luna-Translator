@@ -1,6 +1,26 @@
 # 模型服务与通信协议
 
+**简体中文** · [English](providers.en.md)
+
 本项目只公开应用及调用端。使用模型需要您自己的服务账号、API 权限及额度。
+
+## OpenAI Realtime API（全球通用 BYOK）
+
+只要有 OpenAI API Key，无需本地 GPU 即可在 1 分钟内跑通真实双语实时同传：
+
+```dotenv
+DEMO_MODE=false
+OPENAI_API_KEY=sk-...
+# 可选覆盖（以下为默认值）
+OPENAI_REALTIME_MODEL=gpt-realtime
+OPENAI_REALTIME_VOICE=alloy
+OPENAI_TRANSCRIBE_MODEL=gpt-4o-mini-transcribe
+OPENAI_REALTIME_URL=wss://api.openai.com/v1/realtime
+```
+
+- 适配器位于 `backend/providers/openai/`。客户端向 `/ws/translate` 发送 16 kHz 单声道 PCM16 音频，适配器在服务端连续重采样为 OpenAI Realtime 要求的 **24 kHz PCM16** 后推流，并将服务端返回的 24 kHz PCM16 译音及字幕归一化为统一事件流。
+- 未配置 `LUNA_API_KEY` 时，设置 `DEMO_MODE=false` 与 `OPENAI_API_KEY` 后，工作区默认自动选中 `openai`；同时配置多个服务商时可在设置中自由切换。
+- 支持 18 种输入语言（含 `zh`、`en`、`ja`、`ko`、`de`、`fr`、`es`、`it` 等）及 18 种目标语言的文本与语音输出，亦可通过 `OPENAI_REALTIME_URL` 接入兼容 OpenAI Realtime 协议的自定义网关。
 
 ## Luna 公共 API
 

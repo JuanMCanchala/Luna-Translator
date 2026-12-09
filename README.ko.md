@@ -10,21 +10,8 @@
 <!-- scripts/readme-badges.mjs로 생성했습니다. docs/rankings.json을 수정한 뒤 다시 실행하세요. -->
 <p align="center">
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Trendshift 공식 기록 · TypeScript 일간 순위" width="260" /></a>
-</p>
-<p align="center">
-  <a href="https://github.com/topics/speech-to-speech?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-ko-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-ko.svg" alt="#1 Repository Of 음성 간 변환 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-interpretation-ko-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-interpretation-ko.svg" alt="#1 Repository Of 동시 통역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-captions-ko-dark.svg" /><img src="docs/assets/badges/topic-live-captions-ko.svg" alt="#1 Repository Of 실시간 자막 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-voice-translation-ko-dark.svg" /><img src="docs/assets/badges/topic-voice-translation-ko.svg" alt="#1 Repository Of 음성 번역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
   <br />
-  <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-translation-api-ko-dark.svg" /><img src="docs/assets/badges/topic-translation-api-ko.svg" alt="#1 Repository Of 번역 API · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-translation-ko-dark.svg" /><img src="docs/assets/badges/topic-live-translation-ko.svg" alt="#1 Repository Of 라이브 번역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-translation-ko-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-translation-ko.svg" alt="#1 Repository Of 동시 번역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-real-time-translation-ko-dark.svg" /><img src="docs/assets/badges/topic-real-time-translation-ko.svg" alt="#1 Repository Of 실시간 번역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <br />
-  <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-translation-ko-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-translation-ko.svg" alt="#1 Repository Of 음성 간 번역 · GitHub 토픽 순위 · 스타 수 기준" width="176" height="41" /></picture></a>
-  <br />
-  <sub><a href="#순위-기록">동시 통역 관련 여러 GitHub 토픽에서 1위</a></sub>
+  <sub><a href="#순위-기록">9개 GitHub 토픽 순위 1위 · 전체 순위 기록 보기 →</a></sub>
 </p>
 <!-- rankings:hero:end -->
 

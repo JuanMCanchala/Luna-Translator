@@ -12,21 +12,8 @@
 <!-- 由 scripts/readme-badges.mjs 生成，请修改 docs/rankings.json 后重新运行 -->
 <p align="center">
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Trendshift 官方成就 · TypeScript 日榜" width="260" /></a>
-</p>
-<p align="center">
-  <a href="https://github.com/topics/speech-to-speech?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-zh-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-zh.svg" alt="#1 Repository Of 语音到语音 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-interpretation-zh-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-interpretation-zh.svg" alt="#1 Repository Of 同声传译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-captions-zh-dark.svg" /><img src="docs/assets/badges/topic-live-captions-zh.svg" alt="#1 Repository Of 实时字幕 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-voice-translation-zh-dark.svg" /><img src="docs/assets/badges/topic-voice-translation-zh.svg" alt="#1 Repository Of 语音翻译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
   <br />
-  <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-translation-api-zh-dark.svg" /><img src="docs/assets/badges/topic-translation-api-zh.svg" alt="#1 Repository Of 翻译 API · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-translation-zh-dark.svg" /><img src="docs/assets/badges/topic-live-translation-zh.svg" alt="#1 Repository Of 现场翻译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-translation-zh-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-translation-zh.svg" alt="#1 Repository Of 同声翻译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-real-time-translation-zh-dark.svg" /><img src="docs/assets/badges/topic-real-time-translation-zh.svg" alt="#1 Repository Of 实时翻译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <br />
-  <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-translation-zh-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-translation-zh.svg" alt="#1 Repository Of 语音到语音翻译 · GitHub 主题榜 · 按 Star 排序" width="176" height="41" /></picture></a>
-  <br />
-  <sub><a href="#榜单记录">多个同声传译相关主题榜单第一</a></sub>
+  <sub><a href="#榜单记录">9 个同声传译相关 GitHub 主题榜第一 · 查看全部榜单记录 →</a></sub>
 </p>
 <!-- rankings:hero:end -->
 
@@ -48,6 +35,23 @@
   <a href="README.md">English</a> · 简体中文 · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a><br />
   <strong>X</strong> · <a href="https://x.com/VUILabsAI">@VUILabsAI</a> · <a href="https://x.com/chaunceylee2030">@chaunceylee2030</a>
 </p>
+
+## 真实同传演示
+
+https://github.com/user-attachments/assets/fdcd458a-f866-495a-bbe6-160ed69436f7
+
+**29 秒非模拟实机中译英实时同传演示**（[下载 MP4](docs/assets/official-ios-live-demo.mp4?raw=true)）。  
+**Luna v3 真实译音样例：** [英文译音（WAV）](solutions/classroom/translation-en.wav?raw=true) · [中文原音（WAV）](solutions/classroom/sample-zh.wav?raw=true) · [英文译文](solutions/classroom/translation-en.txt) · [实测验收（13.81 s → 15.03 s）](solutions/classroom/validation.md)
+
+### 60 秒本地启动（BYOK，无需 GPU）
+
+```sh
+cp .env.example .env
+# 将 DEMO_MODE=false，填入 OPENAI_API_KEY=sk-...（或 LUNA_API_KEY）
+./start.sh
+```
+
+Go 后端（`/ws/translate`）统一支持 **OpenAI Realtime API（全球通用 BYOK）**、**Luna 公共 API** 与 **阿里云百炼**，Web 与 iOS 社区版共用同一工作区。详见 [模型配置与协议](docs/providers.md)（[English](docs/providers.en.md)）和 [流式架构与延迟指南](docs/engineering-streaming.md)。
 
 ## 边说，边译，边听
 
@@ -84,13 +88,11 @@ Web 和 iOS 都可以在模拟模式下运行。真实识别与翻译需要在�
 
 [客户端详细计划](docs/open-source-plan.md#c-端开源计划) · [现有场景指南](solutions/README.md)
 
-## 社区版演示
+## 社区版界面模拟演示（无需 API Key）
 
 [![Web 社区版模拟会话记录：中英示例字幕与音频回放控件](docs/assets/community-web-demo.jpg)](docs/assets/community-web-demo.mp4)
 
-[观看 Web 社区版录屏（MP4）](docs/assets/community-web-demo.mp4)：用 WAV 输入启动模拟同传，查看字幕和保存的会话。示例字幕由模拟模式生成，不是对输入内容的实际翻译。
-
-**真实译音样例。** Luna v3 将中文讲座实时译成英语。[听英文译音（WAV）](solutions/classroom/translation-en.wav?raw=true) · [中文原音](solutions/classroom/sample-zh.wav?raw=true) · [英文译文](solutions/classroom/translation-en.txt) · [验收记录](solutions/classroom/validation.md)
+[观看模拟界面录屏（MP4）](docs/assets/community-web-demo.mp4)：在默认 `DEMO_MODE=true` 下用 WAV 输入体验字幕、历史记录和回放流程（示例字幕由模拟模式生成）。真实语音同传效果请直接查看顶部的 [真实同传演示](#真实同传演示)。
 
 ## 最新动态
 
@@ -173,7 +175,8 @@ Windows PowerShell：
 
 | 能力 | 推荐服务 | 接入准备 | 在社区版中的用途 |
 |---|---|---|---|
-| 同传 | [Luna 公共 API](https://simultrans.lunalabs.cn/api-docs) | Luna API Key | 实时译文与合成语音；固定音色，默认不开启声音克隆。 |
+| 全球通用 BYOK 同传 | [OpenAI Realtime API](docs/providers.md#openai-realtime-api全球通用-byok) | `OPENAI_API_KEY` | 18 种输入/输出语言实时语音同传，服务端自动完成 `16 kHz → 24 kHz` 重采样与并行原文转写。 |
+| 专用同传 | [Luna 公共 API](https://simultrans.lunalabs.cn/api-docs) | `LUNA_API_KEY` | 实时译文与合成语音（含粤语音轨）、术语热词与可选 VAD。 |
 | 原文识别 | [百炼 `qwen3-asr-flash-realtime`](https://help.aliyun.com/zh/model-studio/real-time-speech-recognition-user-guide) | API Key、工作空间与地域 | 为 Luna 链路补充原文字幕。 |
 | 可选翻译服务 | [百炼 Qwen LiveTranslate](https://help.aliyun.com/en/model-studio/qwen3-5-livetranslate-flash-realtime) | API Key、工作空间与地域 | Web 单人同传支持中、英、德、西、意、瑞典、法、荷兰和丹麦语输入。 |
 | 向量评分 | [百炼 `text-embedding-v4`](https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api) | API Key 与 Embedding 完整接口地址 | 通过后端接口计算整段原译文相似度，供开发者调用与扩展。 |
@@ -181,27 +184,24 @@ Windows PowerShell：
 先复制配置示例（macOS / Linux 使用 `cp .env.example .env`；PowerShell 使用 `Copy-Item .env.example .env`），再编辑 `.env`：
 
 ```dotenv
-# 开启真实同传；只配置 Luna 时即可获得译文和译音。
+# 方案 1（全球通用 BYOK）：OpenAI Realtime API，只填 OPENAI_API_KEY 即可开箱跑通。
 DEMO_MODE=false
-LUNA_API_KEY=your-own-luna-key
+OPENAI_API_KEY=your-openai-api-key
+# 可选覆盖：
+# OPENAI_REALTIME_MODEL=gpt-realtime
+# OPENAI_REALTIME_VOICE=alloy
 
-# 可选：补充原文识别。设为 true 同时启用 LiveTranslate。
+# 方案 2：Luna 公共 API（实时译文与译音）。
+LUNA_API_KEY=
+
+# 方案 3：可选百炼原文识别。设为 true 同时启用 LiveTranslate。
 ENABLE_BAILIAN_TRANSLATE=false
-DASHSCOPE_API_KEY=your-own-model-studio-key
-DASHSCOPE_WORKSPACE_ID=your-workspace-id
+DASHSCOPE_API_KEY=
+DASHSCOPE_WORKSPACE_ID=
 DASHSCOPE_REGION=cn-beijing
-
-# 可选：启用向量评分接口，地址以自己的工作空间配置为准。
-DASHSCOPE_EMBEDDING_URL=https://your-workspace-id.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings
 ```
 
-重新运行启动脚本以应用配置。Luna Bearer 链路默认关闭 VAD，使用 `LUNA_ENABLE_VAD` 和 `LUNA_HOTWORDS` 可选配置 VAD 与术语词对。详见[热词与 VAD](docs/providers.md#热词与-vad)。未配置百炼 ASR 时，Luna 译文和译音仍可使用，原文字幕不可用。服务开通、费用、地域和并发限制由各提供方决定；多个目标语言会分别建立上游调用并占用额度。
-
-在 Web 启用百炼的扩展输入语种时，将 `ENABLE_BAILIAN_TRANSLATE` 设为 `true` 并重启。打开单人同传，若两个翻译服务均就绪，在设置的「翻译服务」选择 **Qwen LiveTranslate**，再选择原文语言。详见 [百炼配置](docs/providers.md#百炼)。
-
-在 Web 单人同传选择 **LunaLT Flash v3** 后，可把中文或英语译成粤语。输出菜单会标明「仅字幕」或「字幕＋译音」。粤语译音可从已保存的会话回放。详见 [服务商语言能力](docs/providers.md#浏览器到社区后端)。
-
-社区版按整段或每轮发言展示原译文。Embedding 提供向量评分，不能代替已验证的逐句对齐模型。更多参数和适配方式见 [模型配置与协议](docs/providers.md)。自己的 `.env` 和密钥应留在本机，不提交到仓库或公开 Issue。
+重新运行启动脚本以应用配置。更多参数（热词、VAD、粤语音轨、自定义 Realtime 网关与协议细节）见 [模型配置与协议](docs/providers.md)（[English](docs/providers.en.md)）及 [流式架构与延迟指南](docs/engineering-streaming.md)。自己的 `.env` 和密钥应留在本机，不提交到仓库或公开 Issue。
 
 ## 本地开发
 
@@ -266,11 +266,10 @@ python3 scripts/check-public-content.py
 ### 官方移动端预览
 
 <p>
-  <a href="docs/assets/official-ios-live-demo.mp4?raw=true"><img src="docs/assets/official-ios-live-demo.jpg" alt="观看 iPhone 真机中译英实时同传演示" width="205" /></a>
   <img src="docs/assets/official-android-preview.jpg" alt="Android 1.0.11（90）访客首页与快速同传入口（模拟器截图）" width="205" />
 </p>
 
-[下载 iPhone 真机演示（29 秒，MP4）](docs/assets/official-ios-live-demo.mp4?raw=true)，可以看到官方 iOS App 将中文语音实时译成英文字幕。Android 图片来自 1.0.11（90）构建的模拟器。
+29 秒 iPhone 真机中译英实时同传演示请直接查看顶部 [真实同传演示](#真实同传演示)。上方 Android 图片来自 1.0.11（90）构建的模拟器。
 
 中国大陆用户可在 [App Store](https://apps.apple.com/cn/app/id6806330215) 下载官方 iOS App。自托管版本的运行说明和界面截图见 [iOS 社区版指南](ios/README.md)。
 

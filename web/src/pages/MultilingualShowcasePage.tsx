@@ -1084,7 +1084,7 @@ function LegacyConsumerSessionShare({ historyId, sessionId, saving, onResolved }
   )
 }
 
-const availableShowcaseProviders = (providers: PublicProvider[]) => providers.filter(provider => ['demo', 'luna', 'aliyun'].includes(provider.id))
+const availableShowcaseProviders = (providers: PublicProvider[]) => providers.filter(provider => ['demo', 'luna', 'openai', 'aliyun'].includes(provider.id))
 
 export function DeviceCombobox({
   ariaLabel,

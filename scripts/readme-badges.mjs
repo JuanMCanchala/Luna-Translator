@@ -71,6 +71,7 @@ const README = {
     medalHeading: 'GITHUB 主题',
     medalOrder: '按 Star 排序',
     topicFirstPlacesCaption: '多个同声传译相关主题榜单第一',
+    topicSummary: (n) => `${n} 个同声传译相关 GitHub 主题榜第一 · 查看全部榜单记录 →`,
     featuredNote: 'Trendshift 官方成就置顶。',
     officialRecord: '官方成就',
     period: { daily: '日榜', weekly: '周榜', monthly: '月榜' },
@@ -89,6 +90,7 @@ const README = {
     medalHeading: 'GITHUB TOPIC',
     medalOrder: 'BY STARS',
     topicFirstPlacesCaption: 'No. 1 in multiple GitHub topics for simultaneous translation',
+    topicSummary: (n) => `#1 across ${n} GitHub topics for speech translation · View all rankings →`,
     featuredNote: 'The official Trendshift achievement appears first.',
     officialRecord: 'Official achievement',
     period: { daily: 'daily', weekly: 'weekly', monthly: 'monthly' },
@@ -107,6 +109,7 @@ const README = {
     medalHeading: 'GITHUB トピック',
     medalOrder: 'スター数順',
     topicFirstPlacesCaption: '同時通訳に関連する複数の GitHub トピックで第1位',
+    topicSummary: (n) => `${n} 件の GitHub トピックランキングで第1位 · ランキング一覧を見る →`,
     featuredNote: 'Trendshift の公式実績を先頭に掲載しています。',
     officialRecord: '公式実績',
     period: { daily: '日間', weekly: '週間', monthly: '月間' },
@@ -125,6 +128,7 @@ const README = {
     medalHeading: 'GITHUB 토픽',
     medalOrder: '스타 수 기준',
     topicFirstPlacesCaption: '동시 통역 관련 여러 GitHub 토픽에서 1위',
+    topicSummary: (n) => `${n}개 GitHub 토픽 순위 1위 · 전체 순위 기록 보기 →`,
     featuredNote: 'Trendshift 공식 기록을 맨 위에 표시합니다.',
     officialRecord: '공식 기록',
     period: { daily: '일간', weekly: '주간', monthly: '월간' },
@@ -143,6 +147,7 @@ const README = {
     medalHeading: 'GITHUB-THEMA',
     medalOrder: 'NACH STARS',
     topicFirstPlacesCaption: 'Platz 1 in mehreren GitHub-Themen zum Simultandolmetschen',
+    topicSummary: (n) => `Platz 1 in ${n} GitHub-Themen · Alle Ranglisten ansehen →`,
     featuredNote: 'Die offizielle Trendshift-Auszeichnung steht an erster Stelle.',
     officialRecord: 'Offizielle Auszeichnung',
     period: { daily: 'Tagesrangliste', weekly: 'Wochenrangliste', monthly: 'Monatsrangliste' },
@@ -354,17 +359,17 @@ function trendshiftDailyBadge(lang, id, width) {
   return `<a href="${achievementsUrl}"><img src="${badgeUrl}" alt="${esc(README[lang].trendshiftDailyBadgeTitle)}" width="${width}" /></a>`;
 }
 
-function heroBlock(lang, trending, topics) {
+function heroBlock(lang, trending, firstTopicCount) {
   const t = README[lang];
   const lines = [t.generated];
-  if (trending) lines.push('<p align="center">', `  ${trending}`, '</p>');
-  if (topics.length) {
-    const caption = topics.length > 1 ? t.topicFirstPlacesCaption : t.topicRankingTitle;
+  if (trending || firstTopicCount > 0) {
     lines.push('<p align="center">');
-    for (let start = 0; start < topics.length; start += 4) {
-      lines.push(...topics.slice(start, start + 4).map((badge) => `  ${badge}`), '  <br />');
+    if (trending) lines.push(`  ${trending}`);
+    if (trending && firstTopicCount > 0) lines.push('  <br />');
+    if (firstTopicCount > 0) {
+      lines.push(`  <sub><a href="${t.recordsAnchor}">${t.topicSummary(firstTopicCount)}</a></sub>`);
     }
-    lines.push(`  <sub><a href="${t.recordsAnchor}">${caption}</a></sub>`, '</p>');
+    lines.push('</p>');
   }
   return lines.join('\n');
 }
@@ -603,12 +608,12 @@ async function main() {
   const records = rankingRecords(data);
   const topicNames = new Map(data.topics.map(({ topic, name }) => [topic, name]));
   const width = cardWidth(records.map((entry) => recordBadge(entry, topicNames, 'en')), RECORD_CARD);
+  const firstTopicCount = data.topics.filter(({ rank }) => rank === 1).length;
   for (const lang of Object.keys(README)) {
     const file = README[lang].file;
     const trending = trendshiftId ? trendshiftDailyBadge(lang, trendshiftId, 260) : snapshotBadge;
-    const topics = topicBadges(lang, data.topics, outputs);
     let text = await readFile(path.join(root, file), 'utf8');
-    text = replaceBlock(text, 'rankings:hero', heroBlock(lang, trending, topics), file);
+    text = replaceBlock(text, 'rankings:hero', heroBlock(lang, trending, firstTopicCount), file);
     text = replaceBlock(text, 'rankings:records', recordsBlock(lang, records, trendshiftId, topicNames, width, outputs), file);
     outputs.set(file, text);
   }
