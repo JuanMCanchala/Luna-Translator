@@ -10,21 +10,8 @@
 <!-- scripts/readme-badges.mjs で生成。更新する場合は docs/rankings.json を編集して再実行してください。 -->
 <p align="center">
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Trendshift 公式実績 · TypeScript 日間ランキング" width="260" /></a>
-</p>
-<p align="center">
-  <a href="https://github.com/topics/speech-to-speech?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-ja-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-ja.svg" alt="#1 Repository Of 音声から音声へ · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-interpretation-ja-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-interpretation-ja.svg" alt="#1 Repository Of 同時通訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-captions-ja-dark.svg" /><img src="docs/assets/badges/topic-live-captions-ja.svg" alt="#1 Repository Of リアルタイム字幕 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-voice-translation-ja-dark.svg" /><img src="docs/assets/badges/topic-voice-translation-ja.svg" alt="#1 Repository Of 音声翻訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
   <br />
-  <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-translation-api-ja-dark.svg" /><img src="docs/assets/badges/topic-translation-api-ja.svg" alt="#1 Repository Of 翻訳 API · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-translation-ja-dark.svg" /><img src="docs/assets/badges/topic-live-translation-ja.svg" alt="#1 Repository Of ライブ翻訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-translation-ja-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-translation-ja.svg" alt="#1 Repository Of 同時翻訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-real-time-translation-ja-dark.svg" /><img src="docs/assets/badges/topic-real-time-translation-ja.svg" alt="#1 Repository Of リアルタイム翻訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <br />
-  <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-translation-ja-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-translation-ja.svg" alt="#1 Repository Of 音声から音声への翻訳 · GitHub トピックランキング · スター数順" width="176" height="41" /></picture></a>
-  <br />
-  <sub><a href="#ランキング">同時通訳に関連する複数の GitHub トピックで第1位</a></sub>
+  <sub><a href="#ランキング">9 件の GitHub トピックランキングで第1位 · ランキング一覧を見る →</a></sub>
 </p>
 <!-- rankings:hero:end -->
 

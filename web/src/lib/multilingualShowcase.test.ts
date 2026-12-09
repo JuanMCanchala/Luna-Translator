@@ -431,7 +431,9 @@ describe('community European inputs', () => {
   const luna = { ...aliyun, id: 'luna', sourceLanguages: common }
 
   it('uses the selected ready provider and falls back for older deployments', () => {
+    const openai = { id: 'openai', model: 'OpenAI Realtime (gpt-realtime)', voiceClone: false, ready: true, sourceLanguages: ['zh', 'en', 'ja', 'ko', 'de'] }
     expect(showcaseSourceOptions(aliyun, common)).toEqual(extended)
+    expect(showcaseSourceOptions(openai, common)).toEqual(['zh', 'en', 'ja', 'ko', 'de'])
     expect(showcaseSourceOptions(luna, common)).toEqual(common)
     expect(showcaseSourceOptions({ ...aliyun, ready: false }, common)).toEqual(common)
     expect(showcaseSourceOptions({ ...aliyun, sourceLanguages: undefined }, common)).toEqual(common)

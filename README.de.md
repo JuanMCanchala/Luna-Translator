@@ -10,21 +10,8 @@
 <!-- Mit scripts/readme-badges.mjs generiert. Zum Aktualisieren docs/rankings.json bearbeiten und das Skript erneut ausführen. -->
 <p align="center">
   <a href="https://trendshift.io/repositories/379533#achievements"><img src="https://trendshift.io/api/badge/trendshift/repositories/379533/daily?language=TypeScript" alt="Offizielle Trendshift-Auszeichnung · TypeScript-Tagesrangliste" width="260" /></a>
-</p>
-<p align="center">
-  <a href="https://github.com/topics/speech-to-speech?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-de-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-de.svg" alt="#1 Repository Of Sprache-zu-Sprache · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-interpretation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-interpretation-de-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-interpretation-de.svg" alt="#1 Repository Of Simultandolmetschen · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-captions?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-captions-de-dark.svg" /><img src="docs/assets/badges/topic-live-captions-de.svg" alt="#1 Repository Of Live-Untertitel · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/voice-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-voice-translation-de-dark.svg" /><img src="docs/assets/badges/topic-voice-translation-de.svg" alt="#1 Repository Of Sprachübersetzung · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
   <br />
-  <a href="https://github.com/topics/translation-api?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-translation-api-de-dark.svg" /><img src="docs/assets/badges/topic-translation-api-de.svg" alt="#1 Repository Of Übersetzungs-API · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/live-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-live-translation-de-dark.svg" /><img src="docs/assets/badges/topic-live-translation-de.svg" alt="#1 Repository Of Live-Übersetzung · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/simultaneous-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-simultaneous-translation-de-dark.svg" /><img src="docs/assets/badges/topic-simultaneous-translation-de.svg" alt="#1 Repository Of Simultanübersetzung · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <a href="https://github.com/topics/real-time-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-real-time-translation-de-dark.svg" /><img src="docs/assets/badges/topic-real-time-translation-de.svg" alt="#1 Repository Of Echtzeitübersetzung · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <br />
-  <a href="https://github.com/topics/speech-to-speech-translation?o=desc&amp;s=stars"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/topic-speech-to-speech-translation-de-dark.svg" /><img src="docs/assets/badges/topic-speech-to-speech-translation-de.svg" alt="#1 Repository Of Sprache-zu-Sprache-Übersetzung · GitHub-Themen · Nach Stars sortiert" width="176" height="41" /></picture></a>
-  <br />
-  <sub><a href="#ranglisten">Platz 1 in mehreren GitHub-Themen zum Simultandolmetschen</a></sub>
+  <sub><a href="#ranglisten">Platz 1 in 9 GitHub-Themen · Alle Ranglisten ansehen →</a></sub>
 </p>
 <!-- rankings:hero:end -->
 
