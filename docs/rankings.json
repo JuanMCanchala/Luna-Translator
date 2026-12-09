@@ -205,8 +205,8 @@
         "ko": "음성 간 변환",
         "de": "Sprache-zu-Sprache"
       },
-      "rank": 2,
-      "checkedAt": "2026-12-06"
+      "rank": 1,
+      "checkedAt": "2026-12-09"
     }
   ],
   "recordHistory": [
@@ -689,6 +689,15 @@
       "rank": 2,
       "url": "https://github.com/topics/speech-to-speech?o=desc&s=stars",
       "observedAt": "2026-12-06T14:37:46Z"
+    },
+    {
+      "date": "2026-12-09",
+      "source": "topic",
+      "period": "stars",
+      "scope": "speech-to-speech",
+      "rank": 1,
+      "url": "https://github.com/topics/speech-to-speech?o=desc&s=stars",
+      "observedAt": "2026-12-09T09:26:11Z"
     }
   ]
 }
