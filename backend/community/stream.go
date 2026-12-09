@@ -36,6 +36,8 @@ func sourceLanguagesForProvider(provider string) []string {
 		return []string{"zh", "en", "de", "es", "it", "sv", "fr", "nl", "da"}
 	case "openai":
 		return []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "tr", "nl", "sv", "da"}
+	case "gemini":
+		return []string{"zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it", "ar", "id", "vi", "th", "ms", "ur", "tr", "sw", "nl", "sv", "da"}
 	case "demo", "luna":
 		return []string{"zh", "en"}
 	default:
@@ -47,7 +49,7 @@ func targetLanguagesForProvider(provider string) []string {
 	switch provider {
 	case "luna":
 		return append(slices.Clone(commonTargetLanguages), "yue")
-	case "aliyun", "openai", "demo":
+	case "aliyun", "openai", "gemini", "demo":
 		return commonTargetLanguages
 	default:
 		return nil
