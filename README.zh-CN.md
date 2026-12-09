@@ -38,14 +38,10 @@
 
 ## 真实同传演示
 
-<p align="center">
-  <a href="docs/assets/official-ios-live-demo.mp4?raw=true"><img src="docs/assets/official-ios-live-demo.jpg" alt="观看 29 秒真人中译英实时同传演示" width="240" /></a>
-</p>
+https://github.com/user-attachments/assets/fdcd458a-f866-495a-bbe6-160ed69436f7
 
-<p align="center">
-  <strong><a href="docs/assets/official-ios-live-demo.mp4?raw=true">▶ 观看 29 秒真人中译英实时同传演示（MP4）</a></strong>——非模拟实机实测，中文语音实时转英文字幕与译音。<br />
-  <strong>Luna v3 真实译音样例：</strong> <a href="solutions/classroom/translation-en.wav?raw=true">英文译音（WAV）</a> · <a href="solutions/classroom/sample-zh.wav?raw=true">中文原音（WAV）</a> · <a href="solutions/classroom/translation-en.txt">英文译文</a> · <a href="solutions/classroom/validation.md">实测验收（13.81 s → 15.03 s）</a>
-</p>
+**29 秒非模拟实机中译英实时同传演示**（[下载 MP4](docs/assets/official-ios-live-demo.mp4?raw=true)）。  
+**Luna v3 真实译音样例：** [英文译音（WAV）](solutions/classroom/translation-en.wav?raw=true) · [中文原音（WAV）](solutions/classroom/sample-zh.wav?raw=true) · [英文译文](solutions/classroom/translation-en.txt) · [实测验收（13.81 s → 15.03 s）](solutions/classroom/validation.md)
 
 ### 60 秒本地启动（BYOK，无需 GPU）
 

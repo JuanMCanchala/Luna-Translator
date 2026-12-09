@@ -36,14 +36,10 @@
 
 ## Live demo
 
-<p align="center">
-  <a href="docs/assets/official-ios-live-demo.mp4?raw=true"><img src="docs/assets/official-ios-live-demo.jpg" alt="Watch the 29-second live Chinese-to-English speech-to-speech interpreting demo" width="240" /></a>
-</p>
+https://github.com/user-attachments/assets/fdcd458a-f866-495a-bbe6-160ed69436f7
 
-<p align="center">
-  <strong><a href="docs/assets/official-ios-live-demo.mp4?raw=true">▶ Watch the 29-second real speech-to-speech demo (MP4)</a></strong> — unsimulated live Chinese speech translated into English captions and audio.<br />
-  <strong>Real Luna v3 audio sample:</strong> <a href="solutions/classroom/translation-en.wav?raw=true">English output (WAV)</a> · <a href="solutions/classroom/sample-zh.wav?raw=true">Mandarin input (WAV)</a> · <a href="solutions/classroom/translation-en.txt">Transcript</a> · <a href="solutions/classroom/validation.md#live-v3-validation">Validation (13.81 s → 15.03 s)</a>
-</p>
+**29-second unsimulated Chinese → English live interpreting demo** ([download MP4](docs/assets/official-ios-live-demo.mp4?raw=true)).  
+**Real Luna v3 audio sample:** [English output (WAV)](solutions/classroom/translation-en.wav?raw=true) · [Mandarin input (WAV)](solutions/classroom/sample-zh.wav?raw=true) · [Transcript](solutions/classroom/translation-en.txt) · [Validation (13.81 s → 15.03 s)](solutions/classroom/validation.md#live-v3-validation)
 
 ### Run locally in 60 seconds (BYOK, no GPU required)
 
