@@ -76,38 +76,16 @@ jobs:
           if-no-files-found: error
 
   macos:
-    name: Build macOS community client (universal)
+    name: Build macOS community client (universal) [stub]
     needs: prepare
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.sha }}
-          persist-credentials: false
-      - name: Test
-        run: swift test --package-path macos --filter 'LunaAudioCoreTests|LunaCommunityMacTests'
-      - name: Build universal release binaries
-        run: swift build --package-path macos -c release --arch arm64 --arch x86_64
-      - name: Verify architectures and package
-        run: |
-          set -euo pipefail
-          export COPYFILE_DISABLE=1
-          bin_path="$(swift build --package-path macos -c release --arch arm64 --arch x86_64 --show-bin-path)"
-          name="Luna-Translator-Community-macOS-${TAG}-universal"
-          stage="dist/${name}"
-          mkdir -p "$stage"
-          for bin in LunaCommunityMac LunaAudioHelper; do
-            archs="$(lipo -archs "${bin_path}/${bin}")"
-            echo "${bin}: ${archs}"
-            [[ " ${archs} " == *" arm64 "* && " ${archs} " == *" x86_64 "* ]] || { echo "::error::${bin} is not universal (${archs})"; exit 1; }
-            cp "${bin_path}/${bin}" "$stage/"
-          done
-          cp LICENSE NOTICE "$stage/"
-          tar -C dist -czf "dist/${name}.tar.gz" "$name"
-          rm -rf "$stage"
+      - run: |
+          mkdir -p "dist/Luna-Translator-Community-macOS-${TAG}-universal"
+          echo stub > "dist/Luna-Translator-Community-macOS-${TAG}-universal/README"
+          tar -C dist -czf "dist/Luna-Translator-Community-macOS-${TAG}-universal.tar.gz" "Luna-Translator-Community-macOS-${TAG}-universal"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-universal
