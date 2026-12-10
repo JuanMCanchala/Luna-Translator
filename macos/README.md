@@ -11,6 +11,19 @@
 | **`LunaCommunityMac`** | `Sources/LunaCommunityMac/` + `Sources/LunaCommunityMacCore/` | 独立自托管原生 SwiftUI 桌面端。直连社区 Go 后端（`http://localhost:8088` 或自定义 HTTPS 工作区），支持 **模拟体验 / OpenAI Realtime BYOK / Luna / 通义千问**、**麦克风或 ScreenCaptureKit 系统音频直采**、**原生桌面悬浮双语字幕条** 与译音播放。 |
 | **`LunaAudioHelper`** | `Sources/LunaAudioHelper/` + `Sources/LunaAudioCore/` | 独立原生音频与悬浮层引擎（CoreAudio 麦克风、VoiceProcessingIO 系统级 AEC、ScreenCaptureKit 系统音频捕获、原生双语悬浮字幕、灵动岛胶囊、TTS 播放与二进制 Unix Socket IPC，详见 [PROTOCOL.md](PROTOCOL.md)），可供自定义桌面壳或其他客户端复用。 |
 
+## 预编译二进制
+
+客户端构建工作流加入之后发布的 Release 会附带 `Luna-Translator-Community-macOS-<tag>-universal.tar.gz`（arm64 + x86_64，包含 `LunaCommunityMac`、`LunaAudioHelper`、`LICENSE`、`NOTICE`）以及 `CLIENT-SHA256SUMS.txt`（旧版本可由维护者通过该工作流的手动运行补传）。
+
+```sh
+# Linux：sha256sum --ignore-missing -c CLIENT-SHA256SUMS.txt
+# macOS 13–15 自带的 shasum 不支持 --ignore-missing：
+grep macOS CLIENT-SHA256SUMS.txt | shasum -a 256 -c -
+tar -xzf Luna-Translator-Community-macOS-<tag>-universal.tar.gz
+```
+
+这些二进制**未签名、未公证**，Gatekeeper 默认会拦截。请执行 `xattr -dr com.apple.quarantine <解压后的文件夹>`，或在“系统设置 > 隐私与安全性”中点击“仍要打开”（macOS 15+ 上右键 > 打开已不能绕过 Gatekeeper），并在“终端”中运行。麦克风与屏幕录制权限提示将归属于你启动它的终端应用。
+
 ## 快速启动（macOS 13+）
 
 1. 在仓库根目录启动社区 Go 后端（模拟模式免模型 Key，或按 [供应商说明](../docs/providers.md) 配置 `OPENAI_API_KEY` / `LUNA_API_KEY`）：
