@@ -3,6 +3,7 @@ import { TRANSCRIPT_DISPLAY_OPTIONS, readQuickTranscriptDisplay, saveQuickTransc
 import { SpeakInvitationBar } from '../components/SpeakInvitationBar'
 import { AppSettingsDrawer } from '../components/AppSettingsDrawer'
 import { QuickAudioSettings } from '../components/QuickAudioSettings'
+import { LIVE_TTS_PLAYBACK_RATE_OPTIONS, useLiveTtsPlaybackRate } from '../lib/liveTtsPlaybackRate'
 import { quickNoiseThreshold, readQuickAudio, saveQuickAudio } from '../lib/quickAudio'
 import { CanaryGuestContext, canaryGuestFetch } from '../lib/canaryGuest'
 import { canaryDesignEnabled } from '../lib/canaryDesign'
@@ -2101,6 +2102,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
   const [monitorVolume, setMonitorVolume] = useState(0.7)
   const [quickAudio, setQuickAudio] = useState(readQuickAudio)
   const [quickAudioError, setQuickAudioError] = useState('')
+  const [ttsPlaybackRate, changeTtsPlaybackRate] = useLiveTtsPlaybackRate()
   const quickAudioEnabled = canaryUi && !scene
   const [quickTranscriptDisplay, setQuickTranscriptDisplay] = useState(readQuickTranscriptDisplay)
   const inputSelectionManuallyChangedRef = useRef(false)
@@ -2240,6 +2242,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
     outputDeviceId,
     monitorVolume,
     playbackVolume: quickAudioEnabled ? quickAudio.volume / 100 : undefined,
+    playbackRate: ttsPlaybackRate,
     mutedLanguages,
     refreshAudioDevices: () => { void audioDevices.refresh().catch(() => undefined) },
     onSessionRecorded: recordSession,
@@ -2842,6 +2845,7 @@ function SoloShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange,
         {(quickAudioEnabled || !busy || recording) && <PanelRow label={translate('输入设备')}><DeviceCombobox ariaLabel={translate('选择输入设备')} options={inputOptions} value={inputDeviceId} disabled={deviceSwitching || (busy && !recording)} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeInputDevice(value) }} /></PanelRow>}
         {recording && session.inputDeviceSwitching && <p className="showcase-output-device-hint">正在切换麦克风，当前设备：{actualInputLabel}</p>}
         {(!busy || recording) && isHeadsetEarpieceLabel(selectedInputLabel) && <p className="showcase-output-device-hint">浏览器将 Headset earpiece 列为输入设备；名称不能确认实际收音麦克风。</p>}
+        <PanelRow label={translate('译音语速')}><DeviceCombobox ariaLabel={translate('选择译音语速')} options={LIVE_TTS_PLAYBACK_RATE_OPTIONS} value={String(ttsPlaybackRate)} disabled={false} onChange={changeTtsPlaybackRate} /></PanelRow>
         {(quickAudioEnabled || !busy || (recording && audioDevices.streamOutputSelectionSupported)) && <>
           <PanelRow label={translate('输出设备')}><DeviceCombobox ariaLabel={translate('选择输出设备')} options={outputOptions} value={outputDeviceId} disabled={deviceSwitching || (busy && !recording) || !audioDevices.streamOutputSelectionSupported} onOpen={() => { void audioDevices.refresh() }} onChange={(value) => { void changeOutputDevice(value) }} /></PanelRow>
           {isHeadsetEarpieceLabel(selectedOutputLabel) && <p className="showcase-output-device-hint">当前选择 Headset earpiece，声音可能从贴耳听筒播放；需要外放请在列表中选择系统提供的扬声器设备。</p>}
@@ -3373,8 +3377,10 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
   ), [stereoDeviceId, effectiveSwapStereoChannels])
   const loggedIn = useConsumerLogin() && sessionMode === 'consumer'
   const [consumerQuota, setConsumerQuota] = useState<ConsumerQuota | null>(null)
+  const [ttsPlaybackRate, changeTtsPlaybackRate] = useLiveTtsPlaybackRate()
   const sharedOptions = {
     endOnPageExit: true,
+    playbackRate: ttsPlaybackRate,
     privacyGate: canaryDesignEnabled() && sessionMode !== 'eval' ? canaryAIPrivacyGate : undefined,
     asrContext,
     asrContextOverride: true,
@@ -3946,6 +3952,7 @@ function DuoShowcase({ mode, sessionMode, audioDevices, fontSize, onModeChange }
           menuSettingsTouchedRef.current = true
           setOutputMode(value as DuoOutputMode)
         }} /></PanelRow>}
+        <PanelRow label={translate('译音语速')}><DeviceCombobox ariaLabel={translate('选择译音语速')} options={LIVE_TTS_PLAYBACK_RATE_OPTIONS} value={String(ttsPlaybackRate)} disabled={false} onChange={changeTtsPlaybackRate} /></PanelRow>
         {!busy && service !== 'websocket' && <p className="realtime-showcase-settings-note">左右声道输出暂仅支持 WebSocket 服务线路。</p>}
         {(!busy || (recording && (stereoOutput || audioDevices.outputSelectionSupported))) && outputSettings}
         {!busy && <>

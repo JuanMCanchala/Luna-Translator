@@ -10,6 +10,7 @@ import type { HistoryEntry } from '@simultrans/ui-shared/src/types/history'
 import { MEETING_NOISE_REDUCTIONS } from '@simultrans/core/meeting'
 import { SESSION_TIME_LIMIT_MS } from '@simultrans/core/sessionLimits'
 import { consumerFetch, createConsumerSessionGuard } from '@simultrans/ui-shared/src/lib/consumerSession'
+import { LIVE_TTS_PLAYBACK_RATE_OPTIONS, useLiveTtsPlaybackRate } from '../lib/liveTtsPlaybackRate'
 import { DeviceCombobox, ShowcaseFrame, type ShowcaseFontSize } from '../pages/MultilingualShowcasePage'
 import { ConversationTranscript } from './HomeConversation'
 import { HomeModeSwitch } from './HomeModeSwitch'
@@ -129,8 +130,10 @@ function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetin
   }
   const communityAudio=useContext(CommunityAudioContext)
   const communityRecorder=useMemo(()=>communityAudio.pcm?createPCMReplayRecorderFactory({pcm:communityAudio.pcm,paceFactor:1,onDone:()=>window.dispatchEvent(new Event('community:audio-ended'))}):undefined,[communityAudio.pcm])
+  const [ttsPlaybackRate, changeTtsPlaybackRate] = useLiveTtsPlaybackRate()
   const session = useMultilingualRealtimeSession({
     endOnPageExit: true,
+    playbackRate: ttsPlaybackRate,
     recorderFactory:communityRecorder,
     privacyGate: sessionMode !== 'eval' ? canaryAIPrivacyGate : undefined,
     mode: sessionMode, guestFetcher: sessionMode === 'guest' ? canaryGuestFetch : undefined,
@@ -347,6 +350,7 @@ function OwnedConversationShowcase({ audioDevices, fontSize, sessionMode, meetin
       <label className="conversation-settings-volume">{translate('降噪模式')} <span>{noiseLabels[sides[side].noiseReduction]}</span><input aria-label={`${labels[side]}${translate('降噪模式')}`} aria-valuetext={noiseLabels[sides[side].noiseReduction]} type="range" min="0" max="2" step="1" value={MEETING_NOISE_REDUCTIONS.indexOf(sides[side].noiseReduction)} disabled={changing} onChange={event => { void update(side, { noiseReduction: MEETING_NOISE_REDUCTIONS[Number(event.target.value)] }) }} /></label>
       <label className="conversation-settings-volume">播放音量 <span>{sides[side].volume}%</span><input aria-label={`${labels[side]}播放音量`} type="range" min="0" max="100" disabled={changing} value={sides[side].volume} onChange={event => volume(side, Number(event.target.value))} /></label>
     </fieldset>)}
+    <div className="conversation-settings-row"><span>{translate('译音语速')}</span><DeviceCombobox ariaLabel={translate('选择译音语速')} options={LIVE_TTS_PLAYBACK_RATE_OPTIONS} value={String(ttsPlaybackRate)} disabled={false} onChange={changeTtsPlaybackRate} /></div>
     {!audioDevices.streamOutputSelectionSupported && <p className="conversation-settings-note">当前浏览器不支持网页分别选择输出设备，双方均跟随系统；两侧译音音量仍独立生效。</p>}
     <p className="conversation-settings-note">过滤本人识别与翻译输入中的轻声；强档可能忽略较轻讲话。{started ? '调整后完成当前句并应用。' : ''}</p>
     {(notice || session.error) && <p role="alert" className="conversation-settings-note">{notice || session.error}</p>}
