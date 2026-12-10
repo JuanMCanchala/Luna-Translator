@@ -11,6 +11,20 @@ Native macOS 13+ self-hosted simultaneous interpreting client and audio/subtitle
 | **`LunaCommunityMac`** | `Sources/LunaCommunityMac/` + `Sources/LunaCommunityMacCore/` | Standalone native SwiftUI macOS client connecting directly to your self-hosted Go workspace (`http://localhost:8088` or a custom `https://` URL). Supports **Simulation / OpenAI Realtime BYOK / Luna / Qwen LiveTranslate**, **Microphone or ScreenCaptureKit System Audio capture**, an **always-on-top floating bilingual subtitle bar**, and translated speech playback. |
 | **`LunaAudioHelper`** | `Sources/LunaAudioHelper/` + `Sources/LunaAudioCore/` | Standalone native macOS audio & overlay engine (AUHAL microphone capture, VoiceProcessingIO system AEC, ScreenCaptureKit system audio capture, floating bilingual subtitles, Dynamic Island pill, gapless TTS player, and binary Unix-socket IPC documented in [PROTOCOL.md](PROTOCOL.md)) reusable by custom desktop shells. |
 
+## Prebuilt Binaries
+
+Releases published after the client-build workflow was added include `Luna-Translator-Community-macOS-<tag>-universal.tar.gz` (arm64 + x86_64; contains `LunaCommunityMac`, `LunaAudioHelper`, `LICENSE`, `NOTICE`) and `CLIENT-SHA256SUMS.txt` (maintainers can backfill earlier releases from v0.3.0 on, the first with the macOS client, via the workflow's manual run).
+
+```sh
+TAG=v0.3.1  # the release you downloaded
+# Linux: sha256sum --ignore-missing -c CLIENT-SHA256SUMS.txt
+# macOS 13-15's shasum lacks --ignore-missing:
+grep macOS CLIENT-SHA256SUMS.txt | shasum -a 256 -c -
+tar -xzf "Luna-Translator-Community-macOS-${TAG}-universal.tar.gz"
+```
+
+The binaries are **unsigned and not notarized**, so Gatekeeper blocks them by default. Run `xattr -dr com.apple.quarantine <extracted folder>`, or open System Settings > Privacy & Security and click Open Anyway (right-click > Open no longer bypasses Gatekeeper on macOS 15+). Run the binaries from Terminal. Microphone and screen-recording permission prompts are attributed to the terminal app you launched them from.
+
 ## Quick Start (macOS 13+)
 
 1. Start the self-hosted Go backend from the repository root (Simulation mode requires no API keys; see [Provider Configuration](../docs/providers.en.md) for `OPENAI_API_KEY` or `LUNA_API_KEY`):
