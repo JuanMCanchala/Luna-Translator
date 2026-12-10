@@ -78,7 +78,7 @@ jobs:
   macos:
     name: Build macOS community client (universal)
     needs: prepare
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 30
     env:
       TAG: ${{ needs.prepare.outputs.tag }}
