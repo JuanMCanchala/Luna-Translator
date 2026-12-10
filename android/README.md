@@ -10,6 +10,17 @@
 - **多提供方支持**：支持 `Simulation`（模拟体验，免麦克风权限与模型 Key）、**OpenAI Realtime (BYOK)**、**Luna** 与 **Qwen LiveTranslate**。
 - **原生低延迟音频管线**：`AudioRecord` 优先原生 16 kHz 采集，设备不支持时自动通过有状态 `LinearResampler` 从 48/44.1 kHz 连续重采样至 16 kHz PCM16LE；`AudioTrack` 搭配有界队列 `BoundedChunkQueue` 与断流恢复 `RecoveringPcmWriter` 播放译音，并配备 Android 14+ 合规的 `FOREGROUND_SERVICE_MICROPHONE` 前台服务。
 
+## 预编译 APK
+
+客户端构建工作流加入之后发布的 Release 会附带以下文件（v0.3.0 起包含该客户端的旧版本，可由维护者通过该工作流的手动运行补传）：
+
+- `Luna-Translator-Community-Android-<tag>-debug.apk`
+- `CLIENT-SHA256SUMS.txt`（Android 与 macOS 客户端产物的校验和）
+
+安装前请先校验（Linux：`sha256sum --ignore-missing -c CLIENT-SHA256SUMS.txt`；macOS：`grep Android CLIENT-SHA256SUMS.txt | shasum -a 256 -c -`，因为 macOS 13–15 自带的 `shasum` 不支持 `--ignore-missing`）。
+
+该 APK 使用 **Debug 签名**，仅用于测试：可通过 `adb install` 或允许“安装未知来源应用”安装，不是应用商店正式包。每次 CI 构建都使用运行器临时生成的 Debug 密钥签名，因此不同 Release 的构建**无法互相覆盖升级**：请先卸载旧版本（本地设置会丢失）。
+
 ## 构建与运行（Android Studio / 命令行）
 
 环境要求：JDK 17+（推荐 JDK 21）与 Android SDK（`compileSdk = 36`）。
