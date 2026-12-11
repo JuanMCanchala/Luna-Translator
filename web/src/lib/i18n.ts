@@ -235,6 +235,8 @@ const messages: Record<string, [string, string]> = {
   // ── Ses / Gürültü ────────────────────────────────────────────
   '本地监听': ['Local monitoring', 'Lokales Monitoring'],
   '监听音量': ['Monitor volume', 'Monitorlautstärke'],
+  '译音语速': ['Translated speech speed', 'Wiedergabetempo der Übersetzung'],
+  '选择译音语速': ['Select translated speech speed', 'Wiedergabetempo der Übersetzung auswählen'],
   '取消静音': ['Unmute', 'Stummschaltung aufheben'],
   '静音': ['Mute', 'Stummschalten'],
   '已静音': ['Muted', 'Stummgeschaltet'],

@@ -397,6 +397,8 @@ export type MultilingualRealtimeOptions = {
   monitorVolume?: number
   /** Local translated playback gain; callers that omit it retain full volume. */
   playbackVolume?: number
+  /** 译文语音倍速；省略时保持 1.0x。只影响之后入队的分片。 */
+  playbackRate?: number
   mutedLanguages: Set<string>
   refreshAudioDevices: () => void
   onSessionRecorded: (entry: HistoryEntry, audio: HistoryAudioArchive) => void
@@ -488,6 +490,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
     monitorOutputDeviceId = null,
     monitorVolume = 1,
     playbackVolume = 1,
+    playbackRate = 1,
   } = options
   const mode: MultilingualSessionMode = options.mode || 'eval'
   const endOnPageExit = options.endOnPageExit === true
@@ -583,6 +586,8 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
   const mutedLanguagesRef = useRef(mutedLanguages)
   const playbackVolumeRef = useRef(playbackVolume)
   playbackVolumeRef.current = playbackVolume
+  const playbackRateRef = useRef(playbackRate)
+  playbackRateRef.current = playbackRate
   const onSessionRecordedRef = useRef(onSessionRecorded)
   const onQuotaRef = useRef(onQuota)
   const quotaMinuteIndexRef = useRef(0)
@@ -679,6 +684,10 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
   useEffect(() => {
     for (const player of [...playersRef.current.values(), ...drainingPlayersRef.current]) player.setVolume?.(playbackVolume)
   }, [playbackVolume])
+
+  useEffect(() => {
+    for (const player of [...playersRef.current.values(), ...drainingPlayersRef.current]) player.setPlaybackRate?.(playbackRate)
+  }, [playbackRate])
 
   useEffect(() => {
     monitor.setSupported(service === 'websocket')
@@ -1444,6 +1453,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
       activeRecorderFactoryRef.current = runtime.createRecorder
       readyPlayers.forEach(([targetLanguage, player]) => {
         player.setVolume?.(playbackVolumeRef.current)
+        player.setPlaybackRate?.(playbackRateRef.current)
         player.setMuted(mutedLanguagesRef.current.has(targetLanguage))
       })
       const preparedRecorder = parallelRecorderSetup ? await parallelRecorderSetup : null
@@ -1468,6 +1478,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
         // Permission/socket setup can outlast a slider or mute change. These
         // players were not in playersRef when the preference effect ran.
         player.setVolume?.(playbackVolumeRef.current)
+        player.setPlaybackRate?.(playbackRateRef.current)
         player.setMuted(mutedLanguagesRef.current.has(targetLanguage))
         playersRef.current.set(targetLanguage, player)
       })
@@ -1780,6 +1791,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
       activeRecorderFactoryRef.current = runtime.createRecorder
       readyPlayers.forEach(([targetLanguage, player]) => {
         player.setVolume?.(playbackVolumeRef.current)
+        player.setPlaybackRate?.(playbackRateRef.current)
         player.setMuted(mutedLanguagesRef.current.has(targetLanguage))
       })
       const readyRecorder = await runtime.createRecorder(consumeNextPCM, inputDeviceId)
@@ -1793,6 +1805,7 @@ export function useMultilingualRealtimeSession(options: MultilingualRealtimeOpti
         // Resume also creates new players while microphone permission/setup is
         // pending; adopt the latest choices before accepting translated PCM.
         player.setVolume?.(playbackVolumeRef.current)
+        player.setPlaybackRate?.(playbackRateRef.current)
         player.setMuted(mutedLanguagesRef.current.has(targetLanguage))
         playersRef.current.set(targetLanguage, player)
       })
