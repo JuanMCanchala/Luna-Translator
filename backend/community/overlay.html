@@ -388,6 +388,8 @@
           case "state":
             if (ev.state === "finished") {
               setStatus("live", "Session finished · Waiting", false);
+            } else if (ev.state === "error") {
+              setStatus("error", "Session failed · Waiting", true);
             }
             return;
         }

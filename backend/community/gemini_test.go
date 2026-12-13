@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -249,20 +250,82 @@ func TestGeminiCommunityProviderFailureIsSanitized(t *testing.T) {
 	if err := ws.WriteMessage(websocket.BinaryMessage, make([]byte, 640)); err != nil {
 		t.Fatal(err)
 	}
+	sawError := false
+	_ = ws.SetReadDeadline(time.Now().Add(10 * time.Second))
 	for {
 		var e core.Event
 		if err := ws.ReadJSON(&e); err != nil {
-			t.Fatalf("no error event before close: %v", err)
+			if !sawError {
+				t.Fatalf("no error event before close: %v", err)
+			}
+			// The relay must end the session itself: a timeout means it left
+			// the socket open instead of closing after the total failure.
+			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+				t.Fatalf("relay did not close the socket after total failure: %v", err)
+			}
+			return // read through socket close: no finished anywhere
 		}
 		if e.Type == "error" {
 			if e.Error == "" || strings.Contains(e.Error, "fixture-gemini-key") {
 				t.Fatalf("public error = %q", e.Error)
 			}
-			return
+			sawError = true
 		}
 		if e.Type == "state" && e.State == "finished" {
 			t.Fatal("provider failure reported as finished")
 		}
+	}
+}
+
+func TestGeminiCommunityPartialFailureKeepsHealthyLanguage(t *testing.T) {
+	mock := &geminiMock{bytes: map[string]int{}}
+	app, ws, _ := startGeminiRelay(t, mock.handler(t, "zh-Hans"), []string{"zh", "ja"})
+	sub, _, err := app.overlay.subscribe("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer app.overlay.unsubscribe(sub)
+	if err := ws.WriteMessage(websocket.BinaryMessage, make([]byte, 640)); err != nil {
+		t.Fatal(err)
+	}
+	if err := ws.WriteJSON(map[string]string{"type": "stop"}); err != nil {
+		t.Fatal(err)
+	}
+	_ = ws.SetReadDeadline(time.Now().Add(10 * time.Second))
+	failed, finished, translated := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for {
+		var e core.Event
+		if err := ws.ReadJSON(&e); err != nil {
+			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+				t.Fatalf("relay did not close the socket: %v", err)
+			}
+			break
+		}
+		switch {
+		case e.Type == "error":
+			failed[e.TargetLanguage] = true
+		case e.Type == "state" && e.State == "finished":
+			finished[e.TargetLanguage] = true
+		case strings.HasPrefix(e.Type, "translation_") && e.Text != "":
+			translated[e.TargetLanguage] = true
+		}
+	}
+	if !failed["zh"] || failed["ja"] {
+		t.Fatalf("failed = %v, want only zh", failed)
+	}
+	if finished["zh"] || !finished["ja"] || !translated["ja"] {
+		t.Fatalf("finished = %v translated = %v, want ja finished and zh not", finished, translated)
+	}
+	var sawOverlayError bool
+	for len(sub.ch) > 0 {
+		ev := <-sub.ch
+		if ev.Type == "state" && ev.State == "finished" {
+			t.Fatal("overlay saw finished after a failed language")
+		}
+		sawOverlayError = sawOverlayError || (ev.Type == "state" && ev.State == "error")
+	}
+	if !sawOverlayError {
+		t.Fatal("overlay got no terminal error state")
 	}
 }
 

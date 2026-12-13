@@ -311,6 +311,22 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		_ = ws.SetWriteDeadline(time.Now().Add(15 * time.Second))
 		return ws.WriteJSON(e) == nil
 	}
+	// Session semantics for a fatal primary translation error (type "error";
+	// optional ASR failures arrive as "asr_error" and stay non-fatal): that
+	// language is never reported "finished". Other languages may still finish
+	// normally and the overlay only sees "finished" if nothing failed. When every
+	// target language has failed the session ends right after the error frame
+	// (cancelling sibling ASR workers) instead of waiting for the client to close.
+	// Every "error" reaching handle comes from a non-ASR worker whose language
+	// is set by forward() and validated above as a unique supported target.
+	failed := map[string]bool{}
+	defer func() {
+		// The overlay never sees "finished" after a failure; give it a terminal
+		// state so it does not stay "live" forever.
+		if len(failed) > 0 {
+			a.overlay.publish(overlayEvent{Type: "state", SessionID: frame.SessionID, State: "error"})
+		}
+	}()
 	handle := func(e core.Event) bool {
 		// A translation provider can finish before ASR and audio drain. The Web
 		// client closes on translation_complete; only the aggregate final state
@@ -344,7 +360,13 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		if ev, ok := overlayEventFromCore(frame.SessionID, e); ok {
 			a.overlay.publish(ev)
 		}
-		return send(e)
+		if e.Type == "error" {
+			failed[e.TargetLanguage] = true
+		}
+		if !send(e) {
+			return false
+		}
+		return e.Type != "error" || len(failed) < len(frame.TargetLanguages)
 	}
 
 	var archiveOnce sync.Once
@@ -443,7 +465,12 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 					for _, lang := range frame.TargetLanguages {
-						send(core.Event{Type: "state", State: "finished", TargetLanguage: lang})
+						if !failed[lang] {
+							send(core.Event{Type: "state", State: "finished", TargetLanguage: lang})
+						}
+					}
+					if len(failed) > 0 {
+						return
 					}
 					a.overlay.publish(overlayEvent{
 						Type:      "state",
