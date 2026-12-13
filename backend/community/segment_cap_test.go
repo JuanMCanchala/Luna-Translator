@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"simultrans/core"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -361,5 +362,68 @@ func TestRelayNaturalPausesBeforeCapAreUnchanged(t *testing.T) {
 	}
 	if a, b := strip(capped), strip(plain); strings.Join(a, "\n") != strings.Join(b, "\n") || len(a) == 0 {
 		t.Fatalf("events differ below the cap:\n%v\n%v", a, b)
+	}
+}
+
+func TestSegmentCapTrimsUpdateSegmentTextAfterForcedCut(t *testing.T) {
+	c := newSegmentCap(10)
+	qwenUpd := func(full, preview string) core.Event {
+		return core.Event{Type: "source_update", Text: full, SegmentID: "item_1", SegmentText: preview}
+	}
+	c.process(qwenUpd("今天讨论预算，", "今天讨论预算，"), 0)
+	out := c.process(qwenUpd("今天讨论预算，然后讨论招聘", "今天讨论预算，然后讨论招聘"), 11000)
+	if len(out) != 2 || out[0].Type != "source_done" || out[0].SegmentText != "今天讨论预算，" {
+		t.Fatalf("expected forced done: %+v", out)
+	}
+	if out[1].Type != "source_update" || out[1].SegmentText != "然后讨论招聘" {
+		t.Fatalf("trailing update must trim SegmentText to uncommitted tail: %+v", out[1])
+	}
+	// Subsequent update below the next cap must also trim SegmentText.
+	out = c.process(qwenUpd("今天讨论预算，然后讨论招聘计划", "今天讨论预算，然后讨论招聘计划"), 14000)
+	if len(out) != 1 || out[0].SegmentText != "然后讨论招聘计划" {
+		t.Fatalf("subsequent update must keep SegmentText trimmed: %+v", out)
+	}
+	// Duplicate update adding nothing past the forced boundary is suppressed.
+	c2 := newSegmentCap(10)
+	c2.process(qwenUpd("第一句。", "第一句。"), 0)
+	if got := c2.process(qwenUpd("第一句。", "第一句。"), 11000); len(got) != 1 || got[0].Type != "source_done" {
+		t.Fatalf("expected single forced done: %+v", got)
+	}
+	if got := c2.process(qwenUpd("第一句。", "第一句。"), 12000); got != nil {
+		t.Fatalf("empty-tail update after forced cut must be suppressed: %+v", got)
+	}
+}
+
+func TestSegmentCapPopulatesTailTimelineWhenProviderOmitsTimestamps(t *testing.T) {
+	c := newSegmentCap(30)
+	c.process(upd("Alpha beta."), 1000)
+	c.process(upd("Alpha beta. Gamma delta"), 31000)
+	got := c.process(fin("Alpha beta. Gamma delta.", "Alpha beta. Gamma delta."), 40000)
+	if len(got) != 1 || got[0].SegmentText != "Gamma delta." {
+		t.Fatalf("expected trimmed tail: %+v", got)
+	}
+	if got[0].StartMs == nil || got[0].EndMs == nil || *got[0].StartMs != 31000 || *got[0].EndMs != 40000 {
+		t.Fatalf("untimed provider tail must inherit [lastForced, nowMs]: %+v", got[0])
+	}
+}
+
+func TestSegmentCapRevisionRetiresSupersededForcedSegments(t *testing.T) {
+	c := newSegmentCap(10)
+	c.process(upd("hello world, and"), 0)
+	c.process(upd("hello world, and more"), 11000) // emits seg-cap1
+	c.process(upd("help me"), 12000)
+	got := c.process(fin("help me", "help me"), 13000)
+	if len(got) != 1 || got[0].SegmentText != "help me" || !slices.Equal(got[0].ReplaceSegmentIDs, []string{"seg-cap1"}) {
+		t.Fatalf("superseded forced segment must be retired via ReplaceSegmentIDs: %+v", got)
+	}
+
+	// Two forced cuts where only the second cut is revised away.
+	c2 := newSegmentCap(10)
+	c2.process(upd("Alpha beta,"), 0)
+	c2.process(upd("Alpha beta, hello"), 11000)          // seg-cap1 = "Alpha beta,"
+	c2.process(upd("Alpha beta, hello world, x"), 22000) // seg-cap2 = "hello world,"
+	got = c2.process(fin("Alpha beta, help me.", "Alpha beta, help me."), 25000)
+	if len(got) != 1 || got[0].SegmentText != "help me." || !slices.Equal(got[0].ReplaceSegmentIDs, []string{"seg-cap2"}) {
+		t.Fatalf("only superseded second forced cut should be retired: %+v", got)
 	}
 }
