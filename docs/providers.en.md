@@ -22,6 +22,8 @@ LUNA_HOTWORDS='[{"source":"West Lake","target":"西湖"}]'
 - The [Luna Public API](https://simultrans.lunalabs.cn/api-docs) supports **14 input languages and 19 output languages** (including Cantonese `yue` text + audio).
 - `LUNA_HOTWORDS` accepts up to 20 structured `{"source","target"}` pairs (1–50 characters each).
 
+- `MAX_SEGMENT_SECONDS` (all providers, default `45`) bounds how long one live source caption segment can stay open during continuous non-silent audio. `0` disables the cap; `1`–`9` are raised to `10`. See `docs/engineering-streaming.md`.
+
 ---
 
 ## Option 2: OpenAI Realtime API (Global BYOK)

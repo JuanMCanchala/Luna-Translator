@@ -20,6 +20,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -221,6 +222,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 	done := make(chan struct{})
 	var workers sync.WaitGroup
 	var inputs []providerInput
+	var inputBytes atomic.Int64
 	provider := a.providers[frame.Provider]
 	run := func(p core.Provider, language string, asr bool) {
 		input := providerInput{audio: make(chan []byte, 64), done: make(chan struct{})}
@@ -230,6 +232,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 			defer workers.Done()
 			defer close(input.done)
 			local := make(chan core.Event, 64)
+			segCap := newSegmentCap(a.cfg.MaxSegmentSeconds)
 			ended := make(chan error, 1)
 			go func() {
 				ended <- p.Run(ctx, core.SessionConfig{
@@ -251,9 +254,16 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 					e = providerError(err)
 				}
 				e.TargetLanguage = language
-				select {
-				case events <- e:
-				case <-ctx.Done():
+				out := []core.Event{e}
+				if strings.HasPrefix(e.Type, "source_") {
+					out = segCap.process(e, inputBytes.Load()/inputBytesPerMs)
+				}
+				for _, o := range out {
+					select {
+					case events <- o:
+					case <-ctx.Done():
+						return
+					}
 				}
 			}
 			for {
@@ -399,6 +409,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			buffers["input"].Write(p.data)
+			inputBytes.Add(int64(len(p.data)))
 			for _, input := range inputs {
 				select {
 				case <-input.done:

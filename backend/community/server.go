@@ -35,6 +35,8 @@ type Config struct {
 	GeminiKey, GeminiURL, GeminiModel, GeminiVoice                                                 string
 	LunaHotwords                                                                                   string
 	Demo, LunaEnableVAD                                                                            bool
+	// MaxSegmentSeconds caps an unfinalized source segment; 0 disables.
+	MaxSegmentSeconds int
 }
 
 func FromEnv() Config {
@@ -45,12 +47,12 @@ func FromEnv() Config {
 		OpenAIKey: os.Getenv("OPENAI_API_KEY"), OpenAIURL: env("OPENAI_REALTIME_URL", openai.DefaultEndpoint),
 		OpenAIModel: env("OPENAI_REALTIME_MODEL", openai.DefaultModel), OpenAIVoice: env("OPENAI_REALTIME_VOICE", openai.DefaultVoice),
 		OpenAITranscribeModel: env("OPENAI_TRANSCRIBE_MODEL", openai.DefaultTranscribeModel),
-		GeminiKey: os.Getenv("GEMINI_API_KEY"), GeminiURL: env("GEMINI_LIVE_URL", gemini.DefaultEndpoint),
+		GeminiKey:             os.Getenv("GEMINI_API_KEY"), GeminiURL: env("GEMINI_LIVE_URL", gemini.DefaultEndpoint),
 		GeminiModel: env("GEMINI_LIVE_MODEL", gemini.DefaultModel), GeminiVoice: os.Getenv("GEMINI_LIVE_VOICE"),
 		AliyunKey: os.Getenv("DASHSCOPE_API_KEY"), Workspace: os.Getenv("DASHSCOPE_WORKSPACE_ID"),
 		Region: env("DASHSCOPE_REGION", "cn-beijing"), ASRURL: os.Getenv("DASHSCOPE_ASR_URL"),
 		EmbeddingURL: os.Getenv("DASHSCOPE_EMBEDDING_URL"), Build: env("BUILD_SHA", "development"),
-		Demo: os.Getenv("DEMO_MODE") == "true",
+		Demo: os.Getenv("DEMO_MODE") == "true", MaxSegmentSeconds: maxSegmentSecondsFromEnv(),
 	}
 }
 func env(k, d string) string {
