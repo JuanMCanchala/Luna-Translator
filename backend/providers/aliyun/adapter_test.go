@@ -1,8 +1,16 @@
 package aliyun
 
 import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
 	"slices"
+	"strings"
 	"testing"
+	"time"
+
+	"github.com/gorilla/websocket"
 
 	"simultrans/core"
 )
@@ -212,5 +220,151 @@ func TestTextOnlyTranslation(t *testing.T) {
 	done, ok := normalizer.normalize("response.text.done", map[string]any{"text": "Habari yako?"})
 	if !ok || done.Type != "translation_done" || done.Text != "Habari yako?" {
 		t.Fatalf("unexpected text-only result: %+v", done)
+	}
+}
+
+func TestEmptyAudioDeltaIsNotEmitted(t *testing.T) {
+	if event, ok := normalizeEvent("response.audio.delta", map[string]any{"delta": ""}); ok {
+		t.Fatalf("empty audio delta emitted: %#v", event)
+	}
+	event, ok := normalizeEvent("response.audio.delta", map[string]any{"delta": "", "audio": "AQI="})
+	if !ok || event.Audio != "AQI=" {
+		t.Fatalf("fallback audio not used: %#v, %v", event, ok)
+	}
+}
+
+func TestFirstStringSkipsEmptyKeys(t *testing.T) {
+	got := firstString(map[string]any{"a": "", "b": "x"}, "a", "b")
+	if got != "x" {
+		t.Fatalf("firstString = %q, want x", got)
+	}
+}
+
+// fakeServer runs handler for each upgraded connection and returns an Adapter pointed at it.
+func fakeServer(t *testing.T, handler func(*websocket.Conn)) Adapter {
+	t.Helper()
+	upgrader := websocket.Upgrader{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := upgrader.Upgrade(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		handler(conn)
+	}))
+	t.Cleanup(server.Close)
+	return Adapter{APIKey: "k", Endpoint: "ws" + strings.TrimPrefix(server.URL, "http")}
+}
+
+func runAdapter(ctx context.Context, a Adapter, audio <-chan []byte) (<-chan error, chan core.Event) {
+	events := make(chan core.Event, 64)
+	done := make(chan error, 1)
+	go func() { done <- a.Run(ctx, core.SessionConfig{}, audio, events) }()
+	return done, events
+}
+
+func waitErr(t *testing.T, done <-chan error) error {
+	t.Helper()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(5 * time.Second):
+		t.Fatal("Run did not return")
+		return nil
+	}
+}
+
+func TestUpstreamErrorStopsReadingWithSingleError(t *testing.T) {
+	a := fakeServer(t, func(c *websocket.Conn) {
+		_, _, _ = c.ReadMessage() // session.update
+		_ = c.WriteJSON(map[string]any{"type": "error", "message": "boom"})
+		_ = c.WriteJSON(map[string]any{"type": "response.audio_transcript.done", "transcript": "late"})
+		// Block until the client tears the connection down.
+		for {
+			if _, _, err := c.ReadMessage(); err != nil {
+				return
+			}
+		}
+	})
+	done, events := runAdapter(context.Background(), a, make(chan []byte))
+	err := waitErr(t, done)
+	if err == nil || !strings.Contains(err.Error(), "boom") {
+		t.Fatalf("err = %v, want boom", err)
+	}
+	close(events)
+	for e := range events {
+		if e.Type == "error" || e.Type == "translation_done" {
+			t.Fatalf("unexpected event after error: %#v", e)
+		}
+	}
+}
+
+func TestNormalizeIgnoresErrorType(t *testing.T) {
+	if event, ok := normalizeEvent("error", map[string]any{"message": "x"}); ok {
+		t.Fatalf("error must be handled by readEvents, got %#v", event)
+	}
+}
+
+func TestContextCancelTearsDownStalledRun(t *testing.T) {
+	sessionUpdated := make(chan struct{})
+	a := fakeServer(t, func(c *websocket.Conn) {
+		if _, _, err := c.ReadMessage(); err != nil { // session.update
+			return
+		}
+		close(sessionUpdated)
+		for {
+			if _, _, err := c.ReadMessage(); err != nil {
+				return
+			}
+		}
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	audio := make(chan []byte) // stays open: Run is in its main loop, readEvents is blocked on a silent upstream
+	done, _ := runAdapter(ctx, a, audio)
+	select {
+	case <-sessionUpdated:
+	case <-time.After(5 * time.Second):
+		t.Fatal("server never received session.update")
+	}
+	cancel()
+	if err := waitErr(t, done); err == nil {
+		t.Fatal("expected an error after cancel")
+	}
+}
+
+func TestStalledUpstreamAfterFinishIsBounded(t *testing.T) {
+	old := finishDrainTimeout
+	finishDrainTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { finishDrainTimeout = old })
+	release := make(chan struct{})
+	finishReceived := make(chan struct{})
+	a := fakeServer(t, func(c *websocket.Conn) {
+		for {
+			_, msg, err := c.ReadMessage()
+			if err != nil {
+				return
+			}
+			if strings.Contains(string(msg), "session.finish") {
+				close(finishReceived)
+				<-release // never answer with session.finished
+				return
+			}
+		}
+	})
+	// Registered after fakeServer so (LIFO) release is closed before the server is closed.
+	t.Cleanup(func() { close(release) })
+	audio := make(chan []byte)
+	done, _ := runAdapter(context.Background(), a, audio)
+	close(audio)
+	start := time.Now()
+	err := waitErr(t, done)
+	if !errors.Is(err, errFinishTimeout) || time.Since(start) > 3*time.Second {
+		t.Fatalf("err = %v after %v, want errFinishTimeout", err, time.Since(start))
+	}
+	select {
+	case <-finishReceived:
+	default:
+		t.Fatal("server never saw session.finish")
 	}
 }

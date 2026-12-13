@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
@@ -21,6 +22,13 @@ const (
 	defaultModel           = "qwen3.5-livetranslate-flash-realtime"
 	aliyunOutputSampleRate = 24000
 )
+
+// finishDrainTimeout bounds how long Run waits for session.finished after
+// session.finish has been sent. A variable so tests can shorten it.
+var finishDrainTimeout = 45 * time.Second
+
+// errFinishTimeout is returned when session.finished does not arrive within finishDrainTimeout.
+var errFinishTimeout = errors.New("阿里云会话结束超时")
 
 type Adapter struct {
 	APIKey      string
@@ -59,6 +67,12 @@ func (a Adapter) Run(ctx context.Context, config core.SessionConfig, audio <-cha
 		return fmt.Errorf("连接阿里云失败: %w", err)
 	}
 	defer connection.Close()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	go func() {
+		<-ctx.Done()
+		_ = connection.Close()
+	}()
 
 	if err := connection.WriteJSON(sessionUpdate(config)); err != nil {
 		return fmt.Errorf("发送会话配置失败: %w", err)
@@ -69,8 +83,16 @@ func (a Adapter) Run(ctx context.Context, config core.SessionConfig, audio <-cha
 	}
 
 	readDone := make(chan error, 1)
+	readerExited := make(chan struct{})
 	go func() {
+		defer close(readerExited)
 		readDone <- a.readEvents(ctx, connection, events, core.VoiceModeForClone(config.VoiceClone))
+	}()
+	// The reader must be gone before Run returns: the caller may close `events` right after.
+	defer func() {
+		cancel()
+		_ = connection.Close()
+		<-readerExited
 	}()
 
 	for {
@@ -84,7 +106,16 @@ func (a Adapter) Run(ctx context.Context, config core.SessionConfig, audio <-cha
 				if err := connection.WriteJSON(map[string]any{"type": "session.finish"}); err != nil {
 					return fmt.Errorf("结束会话失败: %w", err)
 				}
-				return <-readDone
+				timer := time.NewTimer(finishDrainTimeout)
+				defer timer.Stop()
+				select {
+				case err := <-readDone:
+					return err
+				case <-ctx.Done():
+					return ctx.Err()
+				case <-timer.C:
+					return errFinishTimeout
+				}
 			}
 			if len(chunk) == 0 {
 				continue
@@ -184,6 +215,10 @@ func (a Adapter) readEvents(
 			continue
 		}
 		typeName, _ := payload["type"].(string)
+		if typeName == "error" {
+			// Returned (not emitted) so the consumer reports exactly one error.
+			return errors.New(errorMessage(payload))
+		}
 		event, emit := normalizer.normalize(typeName, payload)
 		if emit {
 			select {
@@ -239,6 +274,9 @@ func (n *streamNormalizer) normalize(typeName string, payload map[string]any) (c
 		}, n.translationCommitted != ""
 	case "response.audio.delta":
 		audio := firstString(payload, "delta", "audio")
+		if audio == "" {
+			return core.Event{}, false
+		}
 		return core.Event{
 			Type:            "audio",
 			Audio:           audio,
@@ -249,8 +287,6 @@ func (n *streamNormalizer) normalize(typeName string, payload map[string]any) (c
 		return core.Event{Type: "state", State: "ready", VoiceMode: n.readyVoiceMode}, true
 	case "session.finished":
 		return core.Event{Type: "state", State: "finished"}, true
-	case "error":
-		return core.Event{Type: "error", Error: errorMessage(payload)}, true
 	default:
 		return core.Event{}, false
 	}
@@ -312,7 +348,7 @@ func joinTranscript(left, right string) string {
 
 func firstString(payload map[string]any, keys ...string) string {
 	for _, key := range keys {
-		if value, ok := payload[key].(string); ok {
+		if value, ok := payload[key].(string); ok && value != "" {
 			return value
 		}
 	}
