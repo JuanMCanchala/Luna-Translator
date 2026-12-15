@@ -275,3 +275,108 @@ func TestAdapterRunEndToEndMock(t *testing.T) {
 			sawReady, sawAudioCfg, sawSource, sawTrans, sawAudio, sawFinished)
 	}
 }
+
+// runFakeUpstream runs Adapter.Run against a fake server. After the client's
+// response.create (sent when input ends) the server calls script; it returns the
+// Run error and every emitted event.
+func runFakeUpstream(t *testing.T, script func(ws *websocket.Conn)) (error, []core.Event) {
+	t.Helper()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ws, err := (&websocket.Upgrader{}).Upgrade(w, r, nil)
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer ws.Close()
+		_ = ws.SetReadDeadline(time.Now().Add(5 * time.Second))
+		for {
+			var msg map[string]any
+			if err := ws.ReadJSON(&msg); err != nil {
+				return
+			}
+			if msg["type"] == "response.create" {
+				script(ws)
+				return
+			}
+		}
+	}))
+	defer upstream.Close()
+
+	adapter := Adapter{APIKey: "sk-test-fixture", Endpoint: "ws" + strings.TrimPrefix(upstream.URL, "http")}
+	audio := make(chan []byte, 1)
+	events := make(chan core.Event, 64)
+	audio <- make([]byte, 5120)
+	close(audio)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	err := adapter.Run(ctx, core.SessionConfig{SourceLanguage: "en", TargetLanguage: "zh"}, audio, events)
+	close(events)
+	var got []core.Event
+	for ev := range events {
+		got = append(got, ev)
+	}
+	return err, got
+}
+
+func TestRunMidResponseDisconnectAfterFinishIsError(t *testing.T) {
+	err, events := runFakeUpstream(t, func(ws *websocket.Conn) {
+		_ = ws.WriteJSON(map[string]any{"type": "response.created"})
+		_ = ws.WriteJSON(map[string]any{"type": "response.output_audio_transcript.delta", "delta": "早"})
+		// Drop the connection without a close frame while the response is active.
+		_ = ws.UnderlyingConn().Close()
+	})
+	if err == nil {
+		t.Fatal("Run returned nil for a truncated response")
+	}
+	for _, ev := range events {
+		if ev.Type == "state" && ev.State == "finished" {
+			t.Fatalf("truncated response reported as finished: %+v", events)
+		}
+	}
+}
+
+func TestRunUpstreamErrorFrameReturnsErrorWithoutEmitting(t *testing.T) {
+	err, events := runFakeUpstream(t, func(ws *websocket.Conn) {
+		_ = ws.WriteJSON(map[string]any{"type": "error", "error": map[string]any{"message": "quota exceeded"}})
+		time.Sleep(200 * time.Millisecond)
+	})
+	if err == nil || !strings.Contains(err.Error(), "quota exceeded") {
+		t.Fatalf("Run error = %v, want quota exceeded", err)
+	}
+	// The community relay turns the returned error into the single client-facing
+	// error event, so the adapter must not also emit one.
+	for _, ev := range events {
+		if ev.Type == "error" {
+			t.Fatalf("adapter emitted an error event in addition to returning it: %+v", ev)
+		}
+	}
+}
+
+func TestFinishDrainsLateTranscriptionBeforeFinished(t *testing.T) {
+	old := lateTranscriptDrain
+	lateTranscriptDrain = 500 * time.Millisecond
+	defer func() { lateTranscriptDrain = old }()
+
+	err, events := runFakeUpstream(t, func(ws *websocket.Conn) {
+		_ = ws.WriteJSON(map[string]any{"type": "response.created"})
+		_ = ws.WriteJSON(map[string]any{"type": "response.done"})
+		time.Sleep(100 * time.Millisecond)
+		_ = ws.WriteJSON(map[string]any{"type": "conversation.item.input_audio_transcription.completed", "item_id": "in_1", "transcript": "Late words."})
+		time.Sleep(700 * time.Millisecond) // hold the socket open past the drain window
+	})
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	source, finished := -1, -1
+	for i, ev := range events {
+		if ev.Type == "source_done" && ev.Text == "Late words." {
+			source = i
+		}
+		if ev.Type == "state" && ev.State == "finished" {
+			finished = i
+		}
+	}
+	if source < 0 || finished < 0 || source > finished {
+		t.Fatalf("want late source_done before finished, got source=%d finished=%d events=%+v", source, finished, events)
+	}
+}

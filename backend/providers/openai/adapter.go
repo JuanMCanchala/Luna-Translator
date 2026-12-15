@@ -34,6 +34,11 @@ const (
 	minCommitSamples       = realtimeSampleRate / 10 // 100ms minimum buffer required by OpenAI Realtime commit
 )
 
+// lateTranscriptDrain is how long finishSession keeps reading after the last response
+// completes, so late input_audio_transcription.completed events are still delivered.
+// It is a variable so tests can shorten or extend it.
+var lateTranscriptDrain = 750 * time.Millisecond
+
 var allowedVoices = map[string]bool{
 	"alloy":   true,
 	"ash":     true,
@@ -262,6 +267,18 @@ func (a Adapter) finishSession(
 		}
 	}
 
+	drain := time.NewTimer(lateTranscriptDrain)
+	defer drain.Stop()
+	select {
+	case err := <-readDone:
+		if err != nil {
+			return err
+		}
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-drain.C:
+	}
+
 	if err := emitEvent(ctx, events, core.Event{Type: "state", State: "finished"}); err != nil {
 		return err
 	}
@@ -353,7 +370,9 @@ func (a Adapter) readEvents(
 	for {
 		_, message, err := conn.ReadMessage()
 		if err != nil {
-			if ctx.Err() != nil || state.isFinishing() {
+			// A close is only clean on cancellation, or once finishing with no response
+			// in flight; otherwise the response was truncated and the error must surface.
+			if ctx.Err() != nil || (state.isFinishing() && state.isIdle()) {
 				return nil
 			}
 			return err
@@ -375,6 +394,8 @@ func (a Adapter) readEvents(
 				state.markResponseActive(false)
 				continue
 			}
+			// Returned (not emitted) so the consumer reports exactly one error.
+			return errors.New(errorMessage(payload))
 		}
 
 		event, emit := normalizer.normalize(typeName, payload)
@@ -383,9 +404,6 @@ func (a Adapter) readEvents(
 		}
 		if err := emitEvent(ctx, events, event); err != nil {
 			return err
-		}
-		if event.Type == "error" {
-			return errors.New(event.Error)
 		}
 	}
 }
@@ -546,9 +564,6 @@ func (n *streamNormalizer) normalize(typeName string, payload map[string]any) (c
 			SegmentID:       firstString(payload, "item_id", "response_id"),
 			AudioDurationMs: pcm16Base64DurationMs(audio, realtimeSampleRate),
 		}, true
-
-	case "error":
-		return core.Event{Type: "error", Error: errorMessage(payload)}, true
 
 	default:
 		return core.Event{}, false
