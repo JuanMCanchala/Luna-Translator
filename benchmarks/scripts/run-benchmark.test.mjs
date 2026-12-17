@@ -9,6 +9,7 @@ import {
   CHUNK_BYTES,
   computeHotwordHitRate,
   detectSpeechOnsetMs,
+  mergeScoresIntoSummary,
   parseMetricXJsonl,
   parsePcm16Wav,
   parseXCometJson,
@@ -81,7 +82,7 @@ test('parseXCometJson and parseMetricXJsonl parse official scorer outputs', () =
       { score: 0.87, errors: [{ text: 'foo', severity: 'minor' }] },
     ],
   }))
-  assert.deepEqual(xc, { systemScore: 0.9123, segmentCount: 2, errorSpans: 1 })
+  assert.deepEqual(xc, { systemScore: 0.9123, segmentCount: 2, entryCount: 2, errorSpans: 1 })
 
   const mx = parseMetricXJsonl([
     JSON.stringify({ provider: 'luna', prediction: 1.2 }),
@@ -230,4 +231,147 @@ test('benchmark CLI records streaming events, cumulative text and failed clips o
   assert.ok(events.some(e => e.type === 'translation_delta' && e.text === ' '))
   assert.ok(events.some(e => e.type === 'audio' && e.duration_ms === 100))
   assert.match(result.stdout, /updates: completed=true TTFT=30ms/)
+})
+
+const mxLines = rows => rows.map(r => JSON.stringify(r)).join('\n')
+const xcOf = n => parseXCometJson(JSON.stringify({
+  system_score: 0.9,
+  segments: Array.from({ length: n }, () => ({ score: 0.9, errors: [] })),
+}))
+
+test('parseMetricXJsonl reports unlabelled rows separately', () => {
+  const mx = parseMetricXJsonl(mxLines([{ prediction: 1 }, { prediction: 3 }, { provider: 'luna', prediction: 5 }]))
+  assert.deepEqual(mx.unlabelled, { mean: 2, count: 2 })
+  assert.equal(mx.count, 3)
+})
+
+test('mergeScoresIntoSummary rejects a stale luna/1-clip score set for a 2-clip gemini run', () => {
+  const summary = { providers: [{ provider: 'gemini', totalClips: 2 }] }
+  assert.throws(() => mergeScoresIntoSummary(summary, {
+    metricx: parseMetricXJsonl(mxLines([{ provider: 'luna', prediction: 2 }])),
+    xcometByProvider: { gemini: xcOf(1) },
+  }), /not in this run: luna/)
+})
+
+test('mergeScoresIntoSummary merges per-provider scores when counts match', () => {
+  const summary = { providers: [{ provider: 'luna', totalClips: 2 }, { provider: 'openai', totalClips: 1 }] }
+  const rows = mergeScoresIntoSummary(summary, {
+    metricx: parseMetricXJsonl(mxLines([
+      { provider: 'luna', prediction: 1 },
+      { provider: 'luna', prediction: 2 },
+      { provider: 'openai', prediction: 4 },
+    ])),
+    xcometByProvider: { luna: xcOf(2) },
+  })
+  assert.equal(rows[0].metricx24Score, 1.5)
+  assert.equal(rows[0].xcometScore, 0.9)
+  assert.equal(rows[1].metricx24Score, 4)
+  assert.equal(rows[1].xcometScore, undefined)
+  assert.equal(summary.providers[0].metricx24Score, undefined)
+})
+
+test('mergeScoresIntoSummary allows unlabelled fallback only for a single provider with matching count', () => {
+  const summary = { providers: [{ provider: 'gemini', totalClips: 2 }] }
+  const rows = mergeScoresIntoSummary(summary, {
+    metricx: parseMetricXJsonl(mxLines([{ prediction: 1 }, { prediction: 2 }])),
+  })
+  assert.equal(rows[0].metricx24Score, 1.5)
+  assert.throws(() => mergeScoresIntoSummary(summary, {
+    metricx: parseMetricXJsonl(mxLines([{ prediction: 1 }])),
+  }), /1 row\(s\).*2 clip/)
+  assert.throws(() => mergeScoresIntoSummary(
+    { providers: [{ provider: 'a', totalClips: 1 }, { provider: 'b', totalClips: 1 }] },
+    { metricx: parseMetricXJsonl(mxLines([{ prediction: 1 }])) },
+  ), /unlabelled rows/)
+})
+
+test('mergeScoresIntoSummary rejects mixed labelled and unlabelled rows', () => {
+  const summary = { providers: [{ provider: 'gemini', totalClips: 2 }] }
+  assert.throws(() => mergeScoresIntoSummary(summary, {
+    metricx: parseMetricXJsonl(mxLines([{ provider: 'gemini', prediction: 1 }, { prediction: 2 }])),
+  }), /mixes/)
+})
+
+test('mergeScoresIntoSummary rejects count mismatches and skips checks without totalClips', () => {
+  assert.throws(() => mergeScoresIntoSummary(
+    { providers: [{ provider: 'luna', totalClips: 2 }] },
+    { metricx: parseMetricXJsonl(mxLines([{ provider: 'luna', prediction: 1 }])) },
+  ), /1 row\(s\)/)
+  assert.throws(() => mergeScoresIntoSummary(
+    { providers: [{ provider: 'luna', totalClips: 2 }] },
+    { xcometByProvider: { luna: xcOf(3) } },
+  ), /3 segment/)
+  const rows = mergeScoresIntoSummary(
+    { providers: [{ provider: 'luna' }] },
+    { metricx: parseMetricXJsonl(mxLines([{ provider: 'luna', prediction: 1 }])), xcometByProvider: { luna: xcOf(5) } },
+  )
+  assert.equal(rows[0].metricx24Score, 1)
+  assert.equal(rows[0].xcometScore, 0.9)
+})
+
+test('merge-scores CLI exits non-zero and leaves summary.json untouched on mismatch', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'merge-scores-'))
+  try {
+    const summaryText = `${JSON.stringify({ providers: [{ provider: 'gemini', totalClips: 2 }] }, null, 2)}\n`
+    writeFileSync(join(dir, 'config.json'), '{"scorers":[]}\n')
+    writeFileSync(join(dir, 'summary.json'), summaryText)
+    writeFileSync(join(dir, 'scores-metricx24.jsonl'), `${JSON.stringify({ provider: 'luna', prediction: 2 })}\n`)
+    writeFileSync(join(dir, 'scores-xcomet-gemini.json'), JSON.stringify({ system_score: 0.9, segments: [{ score: 0.9 }] }))
+    const res = spawnSync(process.execPath, [fileURLToPath(new URL('./merge-scores.mjs', import.meta.url)), '--dir', dir], { encoding: 'utf8' })
+    assert.equal(res.status, 1)
+    assert.match(res.stderr, /^\[merge-scores\] /)
+    assert.equal(readFileSync(join(dir, 'summary.json'), 'utf8'), summaryText)
+    assert.equal(readFileSync(join(dir, 'config.json'), 'utf8'), '{"scorers":[]}\n')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('parseXCometJson counts segments with null scores; system_score-only skips the count check', () => {
+  const xc = parseXCometJson(JSON.stringify([{ COMET: 0.8 }, { COMET: null }]))
+  assert.equal(xc.segmentCount, 1)
+  assert.equal(xc.entryCount, 2)
+  const summary = { providers: [{ provider: 'luna', totalClips: 2 }] }
+  assert.equal(mergeScoresIntoSummary(summary, { xcometByProvider: { luna: xc } })[0].xcometScore, 0.8)
+
+  const only = parseXCometJson(JSON.stringify({ system_score: 0.7 }))
+  assert.equal(only.entryCount, 0)
+  assert.equal(mergeScoresIntoSummary(summary, { xcometByProvider: { luna: only } })[0].xcometScore, 0.7)
+})
+
+const runCli = dir => spawnSync(process.execPath, [fileURLToPath(new URL('./merge-scores.mjs', import.meta.url)), '--dir', dir], { encoding: 'utf8' })
+
+test('merge-scores CLI merges matching scores and writes config, summary and README', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'merge-scores-'))
+  try {
+    writeFileSync(join(dir, 'config.json'), JSON.stringify({ scorers: [], track: 't', sourceLanguage: 'zh', targetLanguage: 'en', generatedAtUtc: 'now' }))
+    writeFileSync(join(dir, 'summary.json'), JSON.stringify({ providers: [{ provider: 'gemini', totalClips: 2, completedClips: 2 }] }))
+    writeFileSync(join(dir, 'scores-metricx24.jsonl'), mxLines([{ provider: 'gemini', prediction: 1 }, { provider: 'gemini', prediction: 2 }]))
+    writeFileSync(join(dir, 'scores-xcomet-gemini.json'), JSON.stringify({ system_score: 0.9, segments: [{ score: 0.9 }, { score: 0.9 }] }))
+    const res = runCli(dir)
+    assert.equal(res.status, 0, res.stderr)
+    const row = JSON.parse(readFileSync(join(dir, 'summary.json'), 'utf8')).providers[0]
+    assert.equal(row.metricx24Score, 1.5)
+    assert.equal(row.xcometScore, 0.9)
+    assert.equal(JSON.parse(readFileSync(join(dir, 'config.json'), 'utf8')).scorers.length, 2)
+    assert.match(readFileSync(join(dir, 'README.md'), 'utf8'), /gemini/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('merge-scores CLI rejects an xCOMET segment count mismatch', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'merge-scores-'))
+  try {
+    const summaryText = JSON.stringify({ providers: [{ provider: 'gemini', totalClips: 2 }] })
+    writeFileSync(join(dir, 'config.json'), '{"scorers":[]}')
+    writeFileSync(join(dir, 'summary.json'), summaryText)
+    writeFileSync(join(dir, 'scores-xcomet-gemini.json'), JSON.stringify({ system_score: 0.9, segments: [{ score: 0.9 }] }))
+    const res = runCli(dir)
+    assert.equal(res.status, 1)
+    assert.match(res.stderr, /1 segment\(s\).*2 clip/)
+    assert.equal(readFileSync(join(dir, 'summary.json'), 'utf8'), summaryText)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

@@ -215,6 +215,8 @@ node benchmarks/scripts/run-benchmark.mjs \
 node benchmarks/scripts/merge-scores.mjs --dir benchmarks/results/$(date +%F)-fleurs-zh-en
 ```
 
+The merger checks provider labels and clip counts, and refuses (exit code 1, nothing written) score files that do not match the run, such as a stale file from another provider or a different clip count.
+
 The runner automatically writes the full auditable bundle (`config.json`, `dataset-manifest.jsonl`, `raw-events.jsonl`, `predictions.jsonl`, `xcomet/<provider>/{src,hyp,ref}.txt`, `summary.json`, and `README.md`) without ever saving API keys or workspace passwords.
 
 ### Submitting to the Official Leaderboard
