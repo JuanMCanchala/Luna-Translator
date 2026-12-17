@@ -315,6 +315,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 	buffers := map[string]*bytes.Buffer{"input": {}}
 	rates := map[string]int{"input": 16000}
 	outputRates := map[string]int{}
+	truncated := map[string]bool{}
 	stopped := false
 	var finishDeadline <-chan time.Time
 	send := func(e core.Event) bool {
@@ -361,11 +362,18 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 			if buffers[key] == nil {
 				buffers[key] = &bytes.Buffer{}
 			}
-			if buffers[key].Len()+len(pcm) > 64<<20 {
-				return false
+			if !truncated[key] {
+				// Keep translating live; only the replay copy stops growing.
+				// A chunk that does not fit whole is dropped entirely, so the
+				// archive is always a concatenation of whole chunks.
+				if buffers[key].Len()+len(pcm) > maxArchiveBytes {
+					truncated[key] = true
+					log.Printf("community session %s: replay audio for %q reached the %d-byte archive cap and is truncated", frame.SessionID, e.TargetLanguage, maxArchiveBytes)
+				} else {
+					buffers[key].Write(pcm)
+					rates[key] = outputRates[e.TargetLanguage]
+				}
 			}
-			buffers[key].Write(pcm)
-			rates[key] = outputRates[e.TargetLanguage]
 		}
 		if ev, ok := overlayEventFromCore(frame.SessionID, e); ok {
 			a.overlay.publish(ev)
@@ -440,7 +448,7 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 			if stopped {
 				continue
 			}
-			if len(p.data)%2 != 0 || len(p.data) > 32000 || buffers["input"].Len()+len(p.data) > 64<<20 {
+			if len(p.data)%2 != 0 || len(p.data) > 32000 || buffers["input"].Len()+len(p.data) > maxInputArchiveBytes {
 				send(core.Event{Type: "error", Error: "Invalid or excessive audio input"})
 				return
 			}
@@ -497,6 +505,18 @@ func (a *App) translate(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 }
+
+// maxInputArchiveBytes is a hard limit on archived microphone input. 16 kHz
+// PCM16 is 32,000 B/s, so a real-time client needs ~35 minutes to reach it,
+// beyond the 30-minute session timeout; exceeding it means abusive input.
+const maxInputArchiveBytes = 64 << 20
+
+// maxArchiveBytes caps each in-memory output replay buffer. Output is 24 kHz
+// PCM16 (48,000 B/s) and can reach the cap inside a legitimate session, so past
+// it replay audio is dropped while the live stream continues. A variable so
+// tests can lower it.
+var maxArchiveBytes = 64 << 20
+
 func wav(pcm []byte, rate int) []byte {
 	if rate == 0 {
 		rate = 24000
