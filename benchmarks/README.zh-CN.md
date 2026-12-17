@@ -215,6 +215,8 @@ node benchmarks/scripts/run-benchmark.mjs \
 node benchmarks/scripts/merge-scores.mjs --dir benchmarks/results/$(date +%F)-fleurs-zh-en
 ```
 
+合并脚本会校验评分文件的 provider 标签与条数（clip 数），不匹配（例如其他 provider 的旧文件或条数不一致）时将拒绝合并，退出码为 1 且不写入任何文件。
+
 脚本会自动产出 `config.json`（不含密钥与密码）、`dataset-manifest.jsonl`、`raw-events.jsonl`、`predictions.jsonl`、`xcomet/<provider>/{src,hyp,ref}.txt`、`summary.json` 与 `README.md`。
 
 ### 正式入榜提交流程
