@@ -9,6 +9,7 @@ import {
   CHUNK_BYTES,
   computeHotwordHitRate,
   detectSpeechOnsetMs,
+  effectiveOnsetMs,
   parseMetricXJsonl,
   parsePcm16Wav,
   parseXCometJson,
@@ -142,6 +143,28 @@ test('benchmark CLI rejects unknown and valueless options before processing clip
     assert.equal(result.status, 1, result.stderr)
     assert.match(result.stderr, diagnostic)
   }
+})
+
+test('benchmark CLI rejects invalid --limit values and accepts a valid one', t => {
+  for (const limit of ['abc', '0', '-2', '1.5', '']) {
+    const result = spawnSync(process.execPath, [runner, '--wav', 'not-a-file.wav', `--limit=${limit}`],
+      { encoding: 'utf8', timeout: 5_000 })
+    assert.equal(result.status, 1, `limit=${JSON.stringify(limit)}: ${result.stderr}`)
+    assert.match(result.stderr, /--limit must be a positive integer/)
+  }
+  // A valid --limit passes validation and fails later (missing password).
+  const ok = spawnSync(process.execPath, [runner, '--wav', 'not-a-file.wav', '--limit', '2'],
+    { encoding: 'utf8', timeout: 5_000, env: { ...process.env, LUNA_ADMIN_PASSWORD: '' } })
+  assert.equal(ok.status, 1)
+  assert.doesNotMatch(ok.stderr, /--limit/)
+  assert.match(ok.stderr, /Workspace password required/)
+})
+
+test('effectiveOnsetMs scales speech onset by pace for wall-clock latency', () => {
+  assert.equal(effectiveOnsetMs(400, 1), 400)
+  assert.equal(effectiveOnsetMs(400, 2), 200)
+  assert.equal(effectiveOnsetMs(400, 0.5), 800)
+  assert.equal(effectiveOnsetMs(400, 0), 0)
 })
 
 test('benchmark CLI records streaming events, cumulative text and failed clips offline', t => {

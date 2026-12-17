@@ -86,6 +86,15 @@ export function detectSpeechOnsetMs(pcmBytes, threshold = SPEECH_ONSET_RMS_THRES
   return 0
 }
 
+/**
+ * Wall-clock offset of speech onset at the relay. Audio is sent every
+ * CHUNK_MS / pace, so onset in the stream lands at onsetMs / pace. pace 0 sends
+ * without waiting, so there is no pacing delay to subtract.
+ */
+export function effectiveOnsetMs(onsetMs, pace) {
+  return pace > 0 ? onsetMs / pace : 0
+}
+
 /** Compute nearest-rank percentile (e.g. p=50 or p=90) over finite numbers. */
 export function percentile(values, p) {
   const sorted = values.filter(v => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b)
