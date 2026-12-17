@@ -39,7 +39,15 @@ const (
 	maxVoiceNameLength = 64
 )
 
+// drainTextIdleTimeout ends a drain whose pending generation produces no transcription text after
+// the stream end: the live translate model may keep streaming audio frames without a turnComplete.
+const drainTextIdleTimeout = 5 * time.Second
+
 var voiceName = regexp.MustCompile(`^[A-Za-z0-9_-]+$`)
+
+// languageTag matches a BCP-47 code of the form language[-Script][-REGION]; only such values may
+// enter the system instruction.
+var languageTag = regexp.MustCompile(`^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$`)
 
 // languageCodes maps Luna language codes to the BCP-47 codes accepted by Gemini Live
 // translation. Codes not listed here are passed through unchanged.
@@ -62,6 +70,8 @@ type Adapter struct {
 	// DrainGraceTimeout is the longer first-response wait used when input was sent after the last turn ended.
 	DrainGraceTimeout time.Duration
 	DrainMaxTimeout   time.Duration
+	// DrainTextIdleTimeout is how long a pending generation may stay without new transcription text after stop.
+	DrainTextIdleTimeout time.Duration
 }
 
 func orDefault(v, def time.Duration) time.Duration {
@@ -166,14 +176,20 @@ func (a Adapter) setupPayload(config core.SessionConfig) map[string]any {
 			},
 		}
 	}
-	return map[string]any{
-		"setup": map[string]any{
-			"model":                    "models/" + a.effectiveModel(),
-			"generationConfig":         generation,
-			"inputAudioTranscription":  map[string]any{},
-			"outputAudioTranscription": map[string]any{},
-		},
+	setup := map[string]any{
+		"model":                    "models/" + a.effectiveModel(),
+		"generationConfig":         generation,
+		"inputAudioTranscription":  map[string]any{},
+		"outputAudioTranscription": map[string]any{},
 	}
+	// translationConfig has no source language field; a hint keeps the model from drifting to another one.
+	// The value is only used when it looks like a language code, so arbitrary config text never reaches the prompt.
+	if source := strings.TrimSpace(config.SourceLanguage); languageTag.MatchString(source) {
+		setup["systemInstruction"] = map[string]any{
+			"parts": []any{map[string]any{"text": "The speaker's language is " + source + " (BCP-47). Do not treat the input audio as another language."}},
+		}
+	}
+	return map[string]any{"setup": setup}
 }
 
 func (a Adapter) Run(ctx context.Context, config core.SessionConfig, audio <-chan []byte, events chan<- core.Event) error {
@@ -318,6 +334,15 @@ func (a Adapter) finishSession(
 	}
 	idle := time.NewTimer(idleFor())
 	defer idle.Stop()
+	// Audio-only frames do not extend this window, so a generation that stopped producing text
+	// but never sends turnComplete still finishes.
+	// The window starts at stop (not at the last text) and is re-armed by new text, or when it fires
+	// while no generation is pending (one may start later).
+	// Trade-off: a server that goes silent mid-generation is also finished cleanly (drafts flushed)
+	// rather than failing at the max timeout; live translate has no turns, so silence is the only end signal.
+	textIdleTimeout := orDefault(a.DrainTextIdleTimeout, drainTextIdleTimeout)
+	textIdle := time.NewTimer(textIdleTimeout)
+	defer textIdle.Stop()
 	serverClosed := false
 drain:
 	for {
@@ -335,6 +360,25 @@ drain:
 				return errors.New("Gemini Live completion timed out")
 			}
 			break drain
+		case <-state.text:
+			if !textIdle.Stop() {
+				select {
+				case <-textIdle.C:
+				default:
+				}
+			}
+			textIdle.Reset(textIdleTimeout)
+		case <-textIdle.C:
+			if state.isPending() {
+				select {
+				case <-state.text: // text raced with the timer: keep draining
+				default:
+					state.markTextIdle()
+					break drain
+				}
+			}
+			// Not pending (or text just arrived): the regular idle window decides; keep watching.
+			textIdle.Reset(textIdleTimeout)
 		case <-idle.C:
 			if state.isPending() {
 				idle.Reset(idleFor())
@@ -384,7 +428,7 @@ func (a Adapter) readEvents(
 						return err
 					}
 				}
-				if incomplete {
+				if incomplete && !state.isTextIdle() {
 					// A normal close mid-generation is truncated output, not a successful finish.
 					return errors.New("Gemini Live closed before the generation completed")
 				}
@@ -422,6 +466,9 @@ func (a Adapter) readEvents(
 			}
 		}
 		state.publish(normalizer.pending, boundary)
+		if hasTranscriptionText(payload) {
+			state.touchText()
+		}
 		if _, ok := payload["setupComplete"]; ok {
 			state.markSetup()
 		}
@@ -432,6 +479,17 @@ func (a Adapter) readEvents(
 			}
 		}
 	}
+}
+
+// hasTranscriptionText reports whether the message carries input or output transcription text.
+func hasTranscriptionText(payload map[string]any) bool {
+	content, _ := payload["serverContent"].(map[string]any)
+	for _, key := range []string{"inputTranscription", "outputTranscription"} {
+		if t, _ := content[key].(map[string]any); t != nil && firstString(t, "text") != "" {
+			return true
+		}
+	}
+	return false
 }
 
 // writeFailure prefers a real error already reported by the reader (e.g. quota or auth)
@@ -464,6 +522,7 @@ type sessionTracker struct {
 	mu        sync.Mutex
 	finishing bool
 	closing   bool
+	textIdle  bool // the drain ended a pending generation because no text arrived after stop
 	pending   bool
 	awaiting  bool // input audio may still be waiting for its first response
 	audioSeq  int  // audio chunks sent so far
@@ -471,12 +530,14 @@ type sessionTracker struct {
 	setupOnce sync.Once
 	setup     chan struct{}
 	activity  chan struct{}
+	text      chan struct{} // transcription text arrived (audio-only frames do not signal)
 }
 
 func newSessionTracker() *sessionTracker {
 	return &sessionTracker{
 		setup:    make(chan struct{}),
 		activity: make(chan struct{}, 1),
+		text:     make(chan struct{}, 1),
 	}
 }
 
@@ -488,6 +549,19 @@ func (s *sessionTracker) touch() {
 	default:
 	}
 }
+
+func (s *sessionTracker) touchText() {
+	select {
+	case s.text <- struct{}{}:
+	default:
+	}
+}
+
+// markTextIdle records that the drain gave up waiting for turnComplete and is closing deliberately.
+// It is set just before markClosing; the reader only consults it on the closing path.
+func (s *sessionTracker) markTextIdle() { s.set(func() { s.textIdle = true }) }
+
+func (s *sessionTracker) isTextIdle() bool { return s.get(func() bool { return s.textIdle }) }
 
 func (s *sessionTracker) markFinishing() { s.set(func() { s.finishing = true }) }
 
